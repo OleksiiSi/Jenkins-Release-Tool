@@ -1,4 +1,5 @@
 import time
+from typing import Any
 
 import requests
 
@@ -130,3 +131,28 @@ class JenkinsClient(BaseClient):
                     return promotion["promotionBuilds"][0]
 
         return None
+
+    @staticmethod
+    def _parse_parameter_definition(raw_definition: dict[str, Any]) -> dict | None:
+        default_value = (raw_definition.get("defaultParameterValue") or {}).get("value") or ""
+        parameter_type = None
+        dropdown_options = []
+
+        match raw_definition.get("type"):
+            case "BooleanParameterDefinition":
+                parameter_type = "boolean"
+                default_value = "true" if default_value else "false"
+            case "ChoiceParameterDefinition":
+                parameter_type = "dropdown"
+                dropdown_options = raw_definition.get("choices", [])
+            case "StringParameterDefinition" | "TextParameterDefinition":
+                parameter_type = "string"
+            case _:
+                return None
+
+        return {
+            "name": raw_definition["name"],
+            "type": parameter_type,
+            "default": str(default_value),
+            "dropdown_options": dropdown_options,
+        }
