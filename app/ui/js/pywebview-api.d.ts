@@ -63,10 +63,29 @@ interface ConnectionStatus {
     teams: boolean;
 }
 
+interface ImportedParameterDef {
+    name: string;
+    type: "string" | "boolean" | "dropdown";
+    default: string;
+    dropdown_options: string[];
+}
+
+interface JenkinsJobDefinition {
+    parameters: ImportedParameterDef[];
+    unsupported_parameters: string[];
+    promotions: string[];
+}
+
+interface JenkinsError {
+    error: string;
+}
+
 interface PywebviewApi {
     run_all(ticketRequests: TicketRequest[]): Promise<RunAllResult>;
     get_new_logs(): Promise<LogEntryJson[]>;
     is_runner_finished(): Promise<boolean>;
+    list_jenkins_jobs(): Promise<{ jobs: string[] } | JenkinsError>;
+    get_jenkins_job(jobName: string): Promise<JenkinsJobDefinition | JenkinsError>;
     get_settings(): Promise<Settings>;
     save_settings(data: Settings): Promise<void>;
     reset_settings(): Promise<Settings>;

@@ -1,6 +1,7 @@
 import os
 import sys
 
+import requests
 import webview
 
 from core import secrets, settings_manager
@@ -71,6 +72,18 @@ class Api:
 
     def is_runner_finished(self) -> bool:
         return not self._runner.is_in_progress
+
+    def list_jenkins_jobs(self) -> dict:
+        try:
+            return {"jobs": self._jenkins_client.list_job_names()}
+        except requests.RequestException as exc:
+            return {"error": f"Jenkins request failed: {exc}"}
+
+    def get_jenkins_job(self, job_name: str) -> dict:
+        try:
+            return self._jenkins_client.get_job_definition(job_name)
+        except requests.RequestException as exc:
+            return {"error": f"Jenkins request failed: {exc}"}
 
     def get_settings(self) -> dict:
         return settings_manager.load_settings()
