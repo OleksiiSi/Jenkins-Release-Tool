@@ -18,9 +18,14 @@ class Api:
     def __init__(self):
         self._window: webview.Window | None = None
 
+        # Created once so log lines survive _apply_settings().
+        self._log_buffer = LogBuffer()
+
+        self._apply_settings()
+
+    def _apply_settings(self) -> None:
         settings = settings_manager.load_settings()
 
-        self._log_buffer = LogBuffer()
         self._jenkins_client = JenkinsClient(
             settings["jenkins"]["base_url"], settings["jenkins"]["username"], secrets.get_token() or ""
         )
