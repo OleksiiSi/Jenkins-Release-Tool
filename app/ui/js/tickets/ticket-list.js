@@ -1,6 +1,6 @@
-import { tickets, ticketPendingRemoval, removeTicket, setTicketPendingRemoval } from '../session-state.js';
+import { tickets, removeTicket } from '../session-state.js';
+import { confirmDialog } from '../confirm-dialog.js';
 import { renderTicketCard } from './ticket-card.js';
-import { hideModal } from '../tabs-modals.js';
 
 export function createTicketState() {
     return {
@@ -15,8 +15,18 @@ export function addTicket() {
     const ticketState = createTicketState();
     tickets.push(ticketState);
 
-    document.getElementById('ticketsList').appendChild(renderTicketCard(ticketState));
+    document.getElementById('ticketsList').appendChild(renderTicketCard(ticketState, removeTicketCard));
 
+    updateTicketCount();
+    renumberTicketPlaceholders();
+}
+
+async function removeTicketCard(ticketState, card) {
+    const confirmed = await confirmDialog({ title: 'Remove this ticket?', confirmLabel: 'Remove' });
+    if (!confirmed) return;
+
+    removeTicket(ticketState);
+    card.remove();
     updateTicketCount();
     renumberTicketPlaceholders();
 }
@@ -33,18 +43,4 @@ export function updateTicketCount() {
     const count = tickets.length;
     document.getElementById('ticketCount').textContent = `${count}`;
     document.getElementById('ticketsHeader').textContent = `Tickets (${count})`;
-}
-
-export function confirmRemoveTicket() {
-    hideModal('removeTicketModal');
-    if (!ticketPendingRemoval) return;
-
-    const { ticketState, card } = ticketPendingRemoval;
-
-    removeTicket(ticketState);
-    card.remove();
-    updateTicketCount();
-    renumberTicketPlaceholders();
-
-    setTicketPendingRemoval(null);
 }

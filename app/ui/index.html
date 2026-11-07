@@ -338,25 +338,14 @@
         </div>
     </div>
 
-    <!-- Remove ticket confirm modal -->
-    <div class="modal-overlay" id="removeTicketModal">
+    <!-- Shared confirm modal - filled in and awaited by confirmDialog() (js/confirm-dialog.js) -->
+    <div class="modal-overlay" id="confirmModal">
         <div class="modal-box">
-            <h4>Remove this ticket?</h4>
+            <h4 id="confirmModalTitle"></h4>
+            <p id="confirmModalMessage"></p>
             <div class="modal-actions">
                 <button class="modal-btn-cancel">Cancel</button>
-                <button class="modal-btn-confirm">Remove</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Delete job confirm modal (Settings > Jobs) -->
-    <div class="modal-overlay" id="deleteJobModal">
-        <div class="modal-box">
-            <h4>Delete job?</h4>
-            <p><b id="deleteJobName"></b> and its promotions will be removed from the list. The change applies when you press Save.</p>
-            <div class="modal-actions">
-                <button class="modal-btn-cancel">Cancel</button>
-                <button class="modal-btn-confirm">Delete</button>
+                <button class="modal-btn-confirm"></button>
             </div>
         </div>
     </div>

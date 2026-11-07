@@ -1,7 +1,7 @@
 import {setAppConfig} from './app-config.js';
-import {updateTicketCount, addTicket, confirmRemoveTicket} from './tickets/ticket-list.js';
+import {updateTicketCount, addTicket} from './tickets/ticket-list.js';
 import {renderSettingsForm} from './settings/settings-render.js';
-import {onSaveClicked, confirmSave, confirmDeleteJob, confirmReset} from './settings/settings-actions.js';
+import {onSaveClicked, confirmSave, confirmReset} from './settings/settings-actions.js';
 import {updateTokenStatusUI, saveToken, changeToken} from './token.js';
 import {setRunInProgress, runAll} from './run.js';
 import {refreshConnectionChips} from './connection.js';
@@ -56,14 +56,13 @@ function wireStaticControls() {
 
     const modalConfirmHandlers = {
         saveModal: confirmSave,
-        deleteJobModal: confirmDeleteJob,
-        removeTicketModal: confirmRemoveTicket,
         exitModal: confirmExitApp,
         resetModal: confirmReset,
     };
+    // The shared #confirmModal has no entry: confirmDialog() wires its own buttons.
     document.querySelectorAll('.modal-btn-confirm').forEach((button) => {
-        const modalId = button.closest('.modal-overlay').id;
-        button.addEventListener('click', modalConfirmHandlers[modalId]);
+        const handler = modalConfirmHandlers[button.closest('.modal-overlay').id];
+        if (handler) button.addEventListener('click', handler);
     });
 }
 

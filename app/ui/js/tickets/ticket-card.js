@@ -1,13 +1,12 @@
 import { jobsConfig } from '../app-config.js';
-import { setTicketPendingRemoval } from '../session-state.js';
-import { showModal, showTab } from '../tabs-modals.js';
+import { showTab } from '../tabs-modals.js';
 import {
     ticketCardTemplate, checkboxRowTemplate, jobCheckboxRowTemplate, jobSectionTemplate, noJobsHintTemplate
 } from '../templates.js';
 import { pluralize } from '../utils.js';
 import { renderParamInputList } from './param-input.js';
 
-export function renderTicketCard(renderedTicketState) {
+export function renderTicketCard(renderedTicketState, onRemove) {
     const newCard = ticketCardTemplate.content.firstElementChild.cloneNode(true);
 
     const head = newCard.querySelector('.ticket-card-head');
@@ -24,9 +23,7 @@ export function renderTicketCard(renderedTicketState) {
 
     removeBtn.onclick = (event) => {
         event.stopPropagation();
-
-        setTicketPendingRemoval({ ticketState: renderedTicketState, card: newCard });
-        showModal('removeTicketModal');
+        onRemove(renderedTicketState, newCard);
     };
 
     function updateSummary() {

@@ -1,7 +1,6 @@
-import { setJobPendingDeletion } from '../session-state.js';
-import { showModal } from '../tabs-modals.js';
+import { confirmDialog } from '../confirm-dialog.js';
 import { jobsRowTemplate, parameterChipTemplate, promotionChipTemplate } from '../templates.js';
-import { draftJobs, setDraftJobs, deleteDraftPromotion } from './jobs-draft.js';
+import { draftJobs, setDraftJobs, deleteDraftJob, deleteDraftPromotion } from './jobs-draft.js';
 
 export function renderSettingsForm(settings) {
     document.getElementById('jenkinsBaseUrl').value = settings.jenkins.base_url;
@@ -36,10 +35,16 @@ function buildJobsRow(jobName, job) {
         ...job.promotions.map((promotionName) => buildPromotionChip(jobName, promotionName))
     );
 
-    row.querySelector('.jobs-row-remove').onclick = () => {
-        setJobPendingDeletion(jobName);
-        document.getElementById('deleteJobName').textContent = jobName;
-        showModal('deleteJobModal');
+    row.querySelector('.jobs-row-remove').onclick = async () => {
+        const confirmed = await confirmDialog({
+            title: 'Delete job?',
+            message: `"${jobName}" and its promotions will be removed from the list. The change applies when you press Save.`,
+            confirmLabel: 'Delete',
+        });
+        if (!confirmed) return;
+
+        deleteDraftJob(jobName);
+        renderJobsTable();
     };
 
     return row;
