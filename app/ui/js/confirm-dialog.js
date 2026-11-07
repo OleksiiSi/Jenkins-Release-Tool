@@ -1,7 +1,8 @@
 import { showModal, hideModal } from './tabs-modals.js';
 
 // Opens the shared #confirmModal and resolves true on confirm, false on cancel; message is optional.
-export function confirmDialog({ title, message = '', confirmLabel }) {
+// The confirm button is red by default; isDestructive: false gives the blue primary style.
+export function confirmDialog({ title, message = '', confirmLabel, isDestructive = true }) {
     const modal = document.getElementById('confirmModal');
     const confirmButton = modal.querySelector('.modal-btn-confirm');
     const cancelButton = modal.querySelector('.modal-btn-cancel');
@@ -10,6 +11,7 @@ export function confirmDialog({ title, message = '', confirmLabel }) {
     document.getElementById('confirmModalMessage').textContent = message;
     document.getElementById('confirmModalMessage').hidden = !message;
     confirmButton.textContent = confirmLabel;
+    confirmButton.classList.toggle('primary', !isDestructive);
 
     showModal('confirmModal');
 

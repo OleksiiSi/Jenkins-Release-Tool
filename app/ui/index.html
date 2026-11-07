@@ -326,18 +326,6 @@
         </div>
     </div>
 
-    <!-- Save confirm modal - only opened when ticket cards would be cleared -->
-    <div class="modal-overlay" id="saveModal">
-        <div class="modal-box">
-            <h4>Save settings?</h4>
-            <p>Saving will clear <span id="saveModalTickets"></span> on screen. Save anyway?</p>
-            <div class="modal-actions">
-                <button class="modal-btn-cancel">Cancel</button>
-                <button class="modal-btn-confirm primary">Save</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Shared confirm modal - filled in and awaited by confirmDialog() (js/confirm-dialog.js) -->
     <div class="modal-overlay" id="confirmModal">
         <div class="modal-box">
@@ -346,30 +334,6 @@
             <div class="modal-actions">
                 <button class="modal-btn-cancel">Cancel</button>
                 <button class="modal-btn-confirm"></button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Exit confirm modal -->
-    <div class="modal-overlay" id="exitModal">
-        <div class="modal-box">
-            <h4>Exit Release Tool?</h4>
-            <p>This will fully close Release Tool, including any in-progress app processes tracking current builds and promotions. Are you sure you want to exit?</p>
-            <div class="modal-actions">
-                <button class="modal-btn-cancel">Cancel</button>
-                <button class="modal-btn-confirm">Exit</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Reset confirm modal -->
-    <div class="modal-overlay" id="resetModal">
-        <div class="modal-box">
-            <h4>Reset settings?</h4>
-            <p>This will restore the job list, the Jenkins URL, and other settings to their default values. Current changes will be lost, and any tickets on screen will be cleared.</p>
-            <div class="modal-actions">
-                <button class="modal-btn-cancel">Cancel</button>
-                <button class="modal-btn-confirm">Reset</button>
             </div>
         </div>
     </div>
