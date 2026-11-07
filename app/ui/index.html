@@ -111,25 +111,13 @@
                 </div>
 
                 <div class="settings-section">
-                    <h3 id="jobsConfigLabel">Jobs Config</h3>
-
-                    <h4 class="settings-subsection-heading">General</h4>
-                    <p class="section-hint">Applies to every job automatically - no per-job opt-in.</p>
-                    <div class="settings-field">
-                        <label id="generalParamsLabel">Parameters</label>
-                        <div class="list-editor" id="generalParamsList" aria-labelledby="generalParamsLabel"></div>
-                        <button class="list-add-btn" id="addGeneralParamBtn">+ Add parameter</button>
+                    <h3 id="jobsHeader">Jobs (0)</h3>
+                    <p class="section-hint">Jobs, their parameters and their promotions, imported from Jenkins.</p>
+                    <div class="jobs-table">
+                        <div class="jobs-row jobs-head"><div>Job</div><div>Parameters</div><div>Promotions</div></div>
+                        <div id="jobsTable"></div>
+                        <div class="jobs-empty" id="jobsEmpty" hidden>No jobs yet. Add them from Jenkins.</div>
                     </div>
-                    <div class="settings-field">
-                        <label id="generalEnvsLabel">Environments</label>
-                        <div class="list-editor" id="generalEnvsList" aria-labelledby="generalEnvsLabel"></div>
-                        <button class="list-add-btn" id="addGeneralEnvBtn">+ Add environment</button>
-                    </div>
-
-                    <h4 class="settings-subsection-heading">Job Specific</h4>
-                    <p class="section-hint">Only relevant when that job is selected on a ticket.</p>
-                    <div class="list-editor" id="jobsList" aria-labelledby="jobsConfigLabel"></div>
-                    <button class="list-add-btn" id="addJobConfigBtn">+ Add job</button>
                 </div>
 
                 <div class="settings-section">
@@ -377,7 +365,7 @@
     <div class="modal-overlay" id="resetModal">
         <div class="modal-box">
             <h4>Reset settings?</h4>
-            <p>This will restore jobs, environments, the Jenkins URL, and other settings to their default values. Current changes will be lost, and any tickets on screen will be cleared.</p>
+            <p>This will restore the job list, the Jenkins URL, and other settings to their default values. Current changes will be lost, and any tickets on screen will be cleared.</p>
             <div class="modal-actions">
                 <button class="modal-btn-cancel">Cancel</button>
                 <button class="modal-btn-confirm">Reset</button>
@@ -385,10 +373,9 @@
         </div>
     </div>
 
-    <!-- Ticket card template - renderTicketCard() in app.js clones this and
-         wires up the dynamic bits; only the Jobs/Environments checkbox rows
-         (variable-length, driven by settings.jobs/settings.environments)
-         are built separately from checkboxRowTemplate below. -->
+    <!-- Ticket card template - renderTicketCard() clones this and wires up the
+         dynamic bits; the job rows (driven by settings.jobs_config) are built
+         separately from jobCheckboxRowTemplate below. -->
     <template id="ticketCardTemplate">
         <div class="ticket-card expanded">
             <div class="ticket-card-head">
@@ -403,14 +390,6 @@
             </div>
             <div class="ticket-body">
                 <div class="field-row">
-                    <label>General parameters</label>
-                    <div class="general-params-list"></div>
-                </div>
-                <div class="field-row">
-                    <label>General environments</label>
-                    <div class="checkbox-list environments-checkbox-list"></div>
-                </div>
-                <div class="field-row">
                     <label>Jobs</label>
                     <div class="jobs-checkbox-list"></div>
                 </div>
@@ -418,9 +397,8 @@
         </div>
     </template>
 
-    <!-- One value input row for a general or job-specific parameter on the
-         ticket card - label + a type-dispatched input slot filled by
-         renderParamInput() in app.js. -->
+    <!-- One value input row for a job parameter on the ticket card - label +
+         a type-dispatched input slot filled by renderParamInput(). -->
     <template id="paramInputRowTemplate">
         <div class="field-row param-input-row">
             <label></label>
@@ -429,9 +407,8 @@
     </template>
 
     <!-- One Jobs checkbox row on the ticket card - checkbox + label, plus
-         an expand block (job-specific parameter inputs + environment
-         checkboxes) populated by renderJobParamsBlock() in app.js when
-         checked. -->
+         an expand block (parameter inputs + promotion checkboxes) populated
+         by renderJobBlock() when checked. -->
     <template id="jobCheckboxRowTemplate">
         <div class="job-checkbox-row">
             <label><input type="checkbox"><span class="job-checkbox-label"></span></label>
@@ -439,69 +416,39 @@
         </div>
     </template>
 
-    <!-- One Jobs/Environments checkbox row - cloned once per job/environment
-         name inside renderTicketCard()'s fillCheckboxList(). -->
+    <!-- One labelled section inside a ticked job's block (Parameters / Promotions) -
+         cloned by buildJobSection(). -->
+    <template id="jobSectionTemplate">
+        <div class="field-row">
+            <label></label>
+            <div class="job-section-body"></div>
+        </div>
+    </template>
+
+    <!-- One promotion checkbox row - cloned once per promotion by fillCheckboxList(). -->
     <template id="checkboxRowTemplate">
         <label><input type="checkbox"><span></span></label>
     </template>
 
-    <!-- One parameter-definition row (name + type + options + optional
-         "unique" flag) - cloned for both Settings > Jobs Config > General >
-         Parameters and each job card's Parameters list. -->
-    <template id="paramDefRowTemplate">
-        <div class="list-row param-def-row">
-            <input class="settings-input param-def-name" style="max-width:160px;" placeholder="Parameter name" aria-label="Parameter name">
-            <select class="settings-input param-def-type" style="max-width:120px;" aria-label="Parameter type">
-                <option value="string">string</option>
-                <option value="boolean">boolean</option>
-                <option value="dropdown">dropdown</option>
-            </select>
-            <input class="settings-input param-def-options" placeholder="Options, comma-separated" aria-label="Dropdown options">
-            <label class="param-def-unique-wrap">
-                <input type="checkbox" class="param-def-unique"> unique
-            </label>
-            <button class="list-row-remove" type="button">✕</button>
-        </div>
+    <!-- Shown inside a ticket card when no jobs are configured yet. -->
+    <template id="noJobsHintTemplate">
+        <div class="jobs-empty">No jobs yet — add them in <a href="#" class="open-settings-link">Settings</a>.</div>
     </template>
 
-    <!-- One environment-definition row (name + promotion process) - cloned
-         for both Settings > Jobs Config > General > Environments and each
-         job card's Environments list. -->
-    <template id="envDefRowTemplate">
-        <div class="list-row">
-            <input class="settings-input env-def-name" style="max-width:140px;" placeholder="Environment" aria-label="Environment name">
-            <span style="color:var(--text-dim); font-size:12px;">→ promotion process:</span>
-            <input class="settings-input env-def-process" placeholder="Promotion process name" aria-label="Promotion process name">
-            <button class="list-row-remove" type="button">✕</button>
-        </div>
+    <!-- Chips in the Settings > Jobs table - cloned by buildParameterChip() / buildPromotionChip(). -->
+    <template id="parameterChipTemplate">
+        <span class="chip"><span class="chip-name"></span> <span class="chip-type"></span></span>
+    </template>
+    <template id="promotionChipTemplate">
+        <span class="chip"></span>
     </template>
 
-    <!-- One job config card - Settings > Jobs Config > Job Specific. Cloned
-         and populated by buildJobConfigCard() in app.js; reuses the
-         ticket-card expand/collapse markup pattern. -->
-    <template id="jobConfigCardTemplate">
-        <div class="ticket-card expanded job-config-card">
-            <div class="ticket-card-head">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <span class="chevron">▶</span>
-                    <input class="settings-input job-name-input" style="max-width:220px;" placeholder="Job name" aria-label="Job name">
-                </div>
-                <div class="ticket-head-right">
-                    <button class="icon-btn" type="button" aria-label="Remove job">✕</button>
-                </div>
-            </div>
-            <div class="ticket-body">
-                <div class="field-row">
-                    <label>Parameters</label>
-                    <div class="list-editor job-parameters-list"></div>
-                    <button class="list-add-btn" type="button">+ Add parameter</button>
-                </div>
-                <div class="field-row">
-                    <label>Environments</label>
-                    <div class="list-editor job-environments-list"></div>
-                    <button class="list-add-btn" type="button">+ Add environment</button>
-                </div>
-            </div>
+    <!-- One row of the read-only Settings > Jobs table - cloned by renderJobsTable(). -->
+    <template id="jobsRowTemplate">
+        <div class="jobs-row">
+            <div class="jobs-row-name"></div>
+            <div class="jobs-row-params"></div>
+            <div class="jobs-row-promotions"></div>
         </div>
     </template>
 

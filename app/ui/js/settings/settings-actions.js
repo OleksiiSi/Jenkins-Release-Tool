@@ -1,6 +1,7 @@
 import { collectSettingsFromForm } from './settings-collect.js';
 import { showModal, hideModal } from '../tabs-modals.js';
 import { tickets } from '../session-state.js';
+import { pluralize } from '../utils.js';
 import { SETTINGS_LOCKED_MESSAGE } from './settings-lock.js';
 
 export function onSaveClicked() {
@@ -16,8 +17,7 @@ export function onSaveClicked() {
         return;
     }
 
-    const count = tickets.length;
-    document.getElementById('saveModalTickets').textContent = `${count} ticket${count === 1 ? '' : 's'}`;
+    document.getElementById('saveModalTickets').textContent = pluralize(tickets.length, 'ticket');
     showModal('saveModal');
 }
 

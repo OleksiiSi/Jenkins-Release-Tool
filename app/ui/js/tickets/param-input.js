@@ -1,12 +1,12 @@
 import { paramInputRowTemplate } from '../templates.js';
 
-export function renderParamInput(parameterDefinition, value, onChange) {
+export function renderParamInput(parameterDefinition, onChange) {
     switch (parameterDefinition.type) {
         case 'boolean': {
             const input = document.createElement('input');
 
             input.type = 'checkbox';
-            input.checked = value === 'true';
+            input.checked = parameterDefinition.default === 'true';
             input.onchange = () => onChange(input.checked ? 'true' : 'false');
 
             return input;
@@ -22,7 +22,7 @@ export function renderParamInput(parameterDefinition, value, onChange) {
 
             select.appendChild(blankOption);
 
-            for (const optionValue of parameterDefinition.options || []) {
+            for (const optionValue of parameterDefinition.dropdown_options) {
                 const option = document.createElement('option');
 
                 option.value = optionValue;
@@ -31,7 +31,7 @@ export function renderParamInput(parameterDefinition, value, onChange) {
                 select.appendChild(option);
             }
 
-            select.value = value;
+            select.value = parameterDefinition.default;
             select.onchange = () => onChange(select.value);
             return select;
         }
@@ -40,7 +40,7 @@ export function renderParamInput(parameterDefinition, value, onChange) {
             const input = document.createElement('input');
             input.type = 'text';
             input.className = 'branch-input';
-            input.value = value;
+            input.value = parameterDefinition.default;
             input.oninput = () => onChange(input.value);
             return input;
         }
@@ -60,10 +60,9 @@ export function renderParamInputList(container, defs, valueStore, onAnyChange) {
 
         label.textContent = parameterDefinition.name;
 
-        const defaultValue = parameterDefinition.type === 'boolean' ? 'false' : '';
-        valueStore[parameterDefinition.name] = defaultValue;
+        valueStore[parameterDefinition.name] = parameterDefinition.default;
 
-        const inputEl = renderParamInput(parameterDefinition, defaultValue, (newValue) => {
+        const inputEl = renderParamInput(parameterDefinition, (newValue) => {
             valueStore[parameterDefinition.name] = newValue;
             onAnyChange();
         });

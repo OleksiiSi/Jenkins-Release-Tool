@@ -98,19 +98,19 @@ class Runner:
         if job_result.status != BuildStatus.SUCCESS:
             return job_result
 
-        if not job.environments:
+        if not job.promotions:
             self.context.log_buffer.append(
-                f"[{ticket.ticket_id}][{job_result.tag}][Promote] No environments selected - skipping promotion",
+                f"[{ticket.ticket_id}][{job_result.tag}][Promote] No promotions selected - skipping promotion",
                 LogLevel.INFO,
             )
             return job_result
 
-        env_promotion_futures = [
-            self._executor.submit(self._promote_with_retries, job_result, env_name, promotion_process)
-            for env_name, promotion_process in job.environments.items()
+        promotion_futures = [
+            self._executor.submit(self._promote_with_retries, job_result, promotion_name)
+            for promotion_name in job.promotions
         ]
 
-        job_result.promotions = [future.result() for future in env_promotion_futures]
+        job_result.promotions = [future.result() for future in promotion_futures]
 
         return job_result
 
@@ -203,16 +203,16 @@ class Runner:
         except Exception as exc:
             return False, build_number, str(exc)
 
-    def _promote_with_retries(self, result: JobRunResult, env: str, promotion_name: str) -> PromotionResult:
+    def _promote_with_retries(self, result: JobRunResult, promotion_name: str) -> PromotionResult:
         assert result.build_number is not None, "a SUCCESS build must have a resolved build_number"
         build_number = result.build_number
 
-        promo = PromotionResult(environment=env)
+        promo = PromotionResult(promotion_name=promotion_name)
         tag = result.tag
 
         if self.context.jenkins_client.promotion_exists(result.job_name, build_number, promotion_name):
             self.context.log_buffer.append(
-                f"[{result.ticket_id}][{tag}][Promote] Promotion to {env} already exists - redoing it",
+                f"[{result.ticket_id}][{tag}][Promote] Promotion to {promotion_name} already exists - redoing it",
                 LogLevel.WARNING,
             )
 
@@ -221,7 +221,7 @@ class Runner:
             promo.retry_count = attempt
 
             self.context.log_buffer.append(
-                f"[{result.ticket_id}][{tag}][Promote] Promotion to {env} triggered", LogLevel.INFO
+                f"[{result.ticket_id}][{tag}][Promote] Promotion to {promotion_name} triggered", LogLevel.INFO
             )
 
             success, error_detail = self._run_single_promotion(result.job_name, build_number, promotion_name)
@@ -234,12 +234,13 @@ class Runner:
             if success:
                 promo.status = PromotionStatus.SUCCESS
 
-                self.context.log_buffer.append(f"[{result.ticket_id}][{tag}][Promote] Promote to {env} - SUCCESS",
-                                         LogLevel.SUCCESS)
+                self.context.log_buffer.append(
+                    f"[{result.ticket_id}][{tag}][Promote] Promote to {promotion_name} - SUCCESS", LogLevel.SUCCESS
+                )
 
                 self._notify(
-                    f"[{result.ticket_id}] {result.job_name} promoted to {env}",
-                    f"Build #{build_number} promoted to {env}.",
+                    f"[{result.ticket_id}] {result.job_name} promoted to {promotion_name}",
+                    f"Build #{build_number} promoted to {promotion_name}.",
                     result.ticket_id,
                     tag,
                 )
@@ -248,20 +249,20 @@ class Runner:
 
             if attempt < self.context.max_retries:
                 self.context.log_buffer.append(
-                    f"[{result.ticket_id}][{tag}][Promote] Promote to {env} - FAILURE, "
+                    f"[{result.ticket_id}][{tag}][Promote] Promote to {promotion_name} - FAILURE, "
                     f"retry {attempt + 1}/{self.context.max_retries}",
                     LogLevel.FAILURE,
                 )
             else:
                 self.context.log_buffer.append(
-                    f"[{result.ticket_id}][{tag}][Promote] Promote to {env} - FAILURE, retries exhausted",
+                    f"[{result.ticket_id}][{tag}][Promote] Promote to {promotion_name} - FAILURE, retries exhausted",
                     LogLevel.FAILURE,
                 )
 
         promo.status = PromotionStatus.FAILED
         self._notify(
-            f"[{result.ticket_id}] {result.job_name} promotion to {env} failed",
-            f"Promotion of build #{build_number} to {env} failed after {self.context.max_retries} retries.",
+            f"[{result.ticket_id}] {result.job_name} promotion to {promotion_name} failed",
+            f"Promotion of build #{build_number} to {promotion_name} failed after {self.context.max_retries} retries.",
             result.ticket_id,
             tag,
         )

@@ -1,11 +1,6 @@
 import {setAppConfig} from './app-config.js';
 import {updateTicketCount, addTicket, confirmRemoveTicket} from './tickets/ticket-list.js';
-import {
-    renderSettingsForm,
-    addGeneralParamRow,
-    addGeneralEnvRow,
-    addJobConfigCard
-} from './settings/settings-render.js';
+import {renderSettingsForm} from './settings/settings-render.js';
 import {onSaveClicked, confirmSave, confirmReset} from './settings/settings-actions.js';
 import {updateTokenStatusUI, saveToken, changeToken} from './token.js';
 import {setRunInProgress, runAll} from './run.js';
@@ -48,9 +43,6 @@ function wireStaticControls() {
     document.getElementById('logClearBtn').addEventListener('click', clearLog);
     document.getElementById('saveTokenBtn').addEventListener('click', saveToken);
     document.getElementById('changeTokenBtn').addEventListener('click', changeToken);
-    document.getElementById('addGeneralParamBtn').addEventListener('click', () => addGeneralParamRow());
-    document.getElementById('addGeneralEnvBtn').addEventListener('click', () => addGeneralEnvRow());
-    document.getElementById('addJobConfigBtn').addEventListener('click', () => addJobConfigCard());
     document.getElementById('resetSettingsBtn').addEventListener('click', () => showModal('resetModal'));
     document.getElementById('saveSettingsBtn').addEventListener('click', onSaveClicked);
 

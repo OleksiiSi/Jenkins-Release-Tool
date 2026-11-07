@@ -66,21 +66,18 @@ class LogEntry:
 
 @dataclass
 class JobRequest:
-    """One job's resolved request data for one ticket - already merged
-    (general + job-specific) by the UI/API layer before core/ ever sees it.
+    """One job's resolved request data for one ticket - already resolved by
+    the UI/API layer before core/ ever sees it.
 
     :ivar job_name: Jenkins job name to trigger.
-    :ivar parameters: Every parameter this job needs, name -> value -
-        general values and this job's job-specific values already combined.
-    :ivar environments: Every environment to promote to for this job,
-        UI display name -> Jenkins promotion process name - general
-        environments (selected on the ticket) and this job's selected
-        job-specific environments already combined.
+    :ivar parameters: Every parameter this job needs, name -> value.
+    :ivar promotions: Names of the Jenkins promotion processes to run for
+        this job once its build succeeds.
     """
 
     job_name: str
     parameters: dict[str, str]
-    environments: dict[str, str]
+    promotions: list[str]
 
 
 @dataclass
@@ -91,7 +88,7 @@ class TicketEnvRequest:
     :ivar ticket_id: The external tracking system's ticket ID this request
         is for, e.g. 'ID-001'.
     :ivar jobs: One entry per job selected for this ticket, each already
-        carrying its own resolved parameters/environments.
+        carrying its own resolved parameters/promotions.
     """
 
     ticket_id: str
@@ -102,15 +99,15 @@ class TicketEnvRequest:
 
 @dataclass
 class PromotionResult:
-    """Outcome of promoting one already-built job to one environment.
+    """Outcome of running one promotion process on one already-built job.
 
-    :ivar environment: Environment name this promotion targets.
+    :ivar promotion_name: Name of the Jenkins promotion process that was run.
     :ivar status: Current state of the promotion attempt.
     :ivar retry_count: Number of retries attempted so far (0 on the first
         attempt).
     """
 
-    environment: str
+    promotion_name: str
     status: PromotionStatus = PromotionStatus.PENDING
     retry_count: int = 0
 
@@ -118,7 +115,7 @@ class PromotionResult:
 @dataclass
 class JobRunResult:
     """Outcome of building one job for one ticket, plus the promotion result
-    for each environment that build was pushed to.
+    for each promotion that was run on that build.
 
     :ivar ticket_id: The TicketEnvRequest.ticket_id this build belongs to.
     :ivar job_name: Jenkins job name that was built.
@@ -127,7 +124,7 @@ class JobRunResult:
     :ivar status: Current state of the build.
     :ivar retry_count: Number of retries attempted so far (0 on the first
         attempt).
-    :ivar promotions: One entry per environment this build was promoted to;
+    :ivar promotions: One entry per promotion run on this build;
         populated only after the build itself succeeds.
     """
 

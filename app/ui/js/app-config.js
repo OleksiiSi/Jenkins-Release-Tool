@@ -1,9 +1,7 @@
-export let generalParametersConfig = [];
-export let generalEnvironmentsConfig = [];
 export let jobsConfig = {};
+export let appliedJenkins = { base_url: '', username: '' };
 
 export function setAppConfig(settings) {
-    generalParametersConfig = settings.jobs_config.general.parameters;
-    generalEnvironmentsConfig = settings.jobs_config.general.environments;
-    jobsConfig = settings.jobs_config.job_specific;
+    jobsConfig = settings.jobs_config;
+    appliedJenkins = { base_url: settings.jenkins.base_url, username: settings.jenkins.username };
 }

@@ -1,25 +1,13 @@
-import { jobsConfig, generalEnvironmentsConfig } from './app-config.js';
 import { tickets, setRunInProgressFlag, clearTickets } from './session-state.js';
 import { updateTicketCount } from './tickets/ticket-list.js';
 import { setSettingsLocked } from './settings/settings-lock.js';
 
 function buildJobRequest(jobName, ticketState) {
-    const jobDef = jobsConfig[jobName];
-
-    const parameters = { ...ticketState.generalParamValues, ...(ticketState.jobParamValues[jobName] || {}) };
-
-    const environments = {};
-    for (const envName of ticketState.selectedGeneralEnvironments) {
-        const environmentDefinition = generalEnvironmentsConfig.find((env) => env.name === envName);
-        if (environmentDefinition) environments[environmentDefinition.name] = environmentDefinition.promotion_process;
-    }
-
-    for (const envName of ticketState.jobEnvSelections[jobName] || []) {
-        const environmentDefinition = jobDef.environments.find((env) => env.name === envName);
-        if (environmentDefinition) environments[environmentDefinition.name] = environmentDefinition.promotion_process;
-    }
-
-    return { job_name: jobName, parameters, environments };
+    return {
+        job_name: jobName,
+        parameters: { ...ticketState.paramValuesByJob[jobName] },
+        promotions: [...ticketState.selectedPromotionsByJob[jobName]],
+    };
 }
 
 export async function runAll() {

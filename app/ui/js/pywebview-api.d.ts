@@ -3,39 +3,22 @@
 // PyCharm/WebStorm can resolve and autocomplete `window.pywebview.api.*`
 // calls in app.js. Not referenced by index.html - editor tooling only.
 
-interface ParameterDef {
-    name: string;
-    type: "string" | "boolean" | "dropdown";
-    options?: string[];
-    is_unique_between_tickets?: boolean;
-}
-
-interface EnvironmentDef {
-    name: string;
-    promotion_process: string;
-}
-
-interface JobConfig {
-    parameters: ParameterDef[];
-    environments: EnvironmentDef[];
-}
-
-interface JobsConfig {
-    general: { parameters: ParameterDef[]; environments: EnvironmentDef[] };
-    job_specific: Record<string, JobConfig>;
+interface JobEntry {
+    parameters: ImportedParameterDef[];
+    promotions: string[];
 }
 
 interface Settings {
     jenkins: { base_url: string; username: string };
     notification_connectors: { teams: { webhook_url: string } };
     job_run_config: { poll_interval_minutes: number; max_retries: number };
-    jobs_config: JobsConfig;
+    jobs_config: Record<string, JobEntry>;
 }
 
 interface JobRequest {
     job_name: string;
     parameters: Record<string, string>;
-    environments: Record<string, string>;
+    promotions: string[];
 }
 
 interface TicketRequest {

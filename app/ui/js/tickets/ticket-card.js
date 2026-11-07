@@ -1,7 +1,10 @@
-import { generalParametersConfig, generalEnvironmentsConfig, jobsConfig } from '../app-config.js';
+import { jobsConfig } from '../app-config.js';
 import { setTicketPendingRemoval } from '../session-state.js';
-import { showModal } from '../tabs-modals.js';
-import { ticketCardTemplate, checkboxRowTemplate, jobCheckboxRowTemplate } from '../templates.js';
+import { showModal, showTab } from '../tabs-modals.js';
+import {
+    ticketCardTemplate, checkboxRowTemplate, jobCheckboxRowTemplate, jobSectionTemplate, noJobsHintTemplate
+} from '../templates.js';
+import { pluralize } from '../utils.js';
 import { renderParamInputList } from './param-input.js';
 
 export function renderTicketCard(renderedTicketState) {
@@ -11,9 +14,7 @@ export function renderTicketCard(renderedTicketState) {
     const idInput = newCard.querySelector('.ticket-id-input');
     const summary = newCard.querySelector('.ticket-summary');
     const removeBtn = newCard.querySelector('.icon-btn');
-    const generalParamsList = newCard.querySelector('.general-params-list');
     const jobsList = newCard.querySelector('.jobs-checkbox-list');
-    const envsList = newCard.querySelector('.environments-checkbox-list');
 
     head.onclick = () => newCard.classList.toggle('expanded');
 
@@ -29,22 +30,13 @@ export function renderTicketCard(renderedTicketState) {
     };
 
     function updateSummary() {
-        const selectedJobsCount = renderedTicketState.selectedJobs.size;
-        const jobSummaryText = `${selectedJobsCount} job${selectedJobsCount === 1 ? '' : 's'}`;
-        const envSummaryText = renderedTicketState.selectedGeneralEnvironments.size
-            ? [...renderedTicketState.selectedGeneralEnvironments].join(', ')
-            : 'no environments';
+        const jobNames = [...renderedTicketState.selectedJobs];
+        const promotionsCount = jobNames.reduce(
+            (total, jobName) => total + renderedTicketState.selectedPromotionsByJob[jobName].size, 0
+        );
 
-        summary.textContent = `${jobSummaryText} → ${envSummaryText}`;
+        summary.textContent = `${pluralize(jobNames.length, 'job')} → ${pluralize(promotionsCount, 'promotion')}`;
     }
-
-    renderParamInputList(generalParamsList, generalParametersConfig, renderedTicketState.generalParamValues, updateSummary);
-    fillCheckboxList(
-        envsList,
-        generalEnvironmentsConfig.map((env) => env.name),
-        renderedTicketState.selectedGeneralEnvironments,
-        updateSummary
-    );
 
     fillJobsCheckboxList(jobsList, renderedTicketState, updateSummary);
 
@@ -53,7 +45,7 @@ export function renderTicketCard(renderedTicketState) {
     return newCard;
 }
 
-export function fillCheckboxList(checkboxList, checkboxLabels, selectedValuesSet, onChange) {
+function fillCheckboxList(checkboxList, checkboxLabels, selectedValuesSet, onChange) {
     for (const checkboxLabel of checkboxLabels) {
         const newCheckboxRow = checkboxRowTemplate.content.firstElementChild.cloneNode(true);
         const newCheckboxInput = newCheckboxRow.querySelector('input[type="checkbox"]');
@@ -69,25 +61,48 @@ export function fillCheckboxList(checkboxList, checkboxLabels, selectedValuesSet
     }
 }
 
-export function fillJobsCheckboxList(jobsListContainer, ticketState, onChange) {
-    for (const jobName of Object.keys(jobsConfig)) {
+function buildNoJobsHint() {
+    const hint = noJobsHintTemplate.content.firstElementChild.cloneNode(true);
+
+    hint.querySelector('.open-settings-link').onclick = (event) => { event.preventDefault(); showTab('settings'); };
+
+    return hint;
+}
+
+function fillJobsCheckboxList(jobsListContainer, ticketState, onChange) {
+    const jobNames = Object.keys(jobsConfig);
+
+    if (!jobNames.length) {
+        jobsListContainer.appendChild(buildNoJobsHint());
+        return;
+    }
+
+    for (const jobName of jobNames) {
         const row = jobCheckboxRowTemplate.content.firstElementChild.cloneNode(true);
         const checkbox = row.querySelector('input[type="checkbox"]');
         const label = row.querySelector('.job-checkbox-label');
         const paramsBlock = row.querySelector('.job-params-block');
 
         label.textContent = jobName;
-        checkbox.checked = ticketState.selectedJobs.has(jobName);
-        paramsBlock.style.display = checkbox.checked ? '' : 'none';
-
-        if (!(jobName in ticketState.jobParamValues)) ticketState.jobParamValues[jobName] = {};
-        if (!(jobName in ticketState.jobEnvSelections)) ticketState.jobEnvSelections[jobName] = new Set();
-
-        renderJobParamsBlock(paramsBlock, jobName, ticketState, onChange);
+        paramsBlock.style.display = 'none';
 
         checkbox.onchange = () => {
-            if (checkbox.checked) ticketState.selectedJobs.add(jobName); else ticketState.selectedJobs.delete(jobName);
-            paramsBlock.style.display = checkbox.checked ? '' : 'none';
+            if (checkbox.checked) {
+                ticketState.selectedJobs.add(jobName);
+                ticketState.paramValuesByJob[jobName] = {};
+                ticketState.selectedPromotionsByJob[jobName] = new Set();
+
+                renderJobBlock(paramsBlock, jobName, ticketState, onChange);
+                paramsBlock.style.display = '';
+            } else {
+                ticketState.selectedJobs.delete(jobName);
+                delete ticketState.paramValuesByJob[jobName];
+                delete ticketState.selectedPromotionsByJob[jobName];
+
+                paramsBlock.innerHTML = '';
+                paramsBlock.style.display = 'none';
+            }
+
             onChange();
         };
 
@@ -95,38 +110,31 @@ export function fillJobsCheckboxList(jobsListContainer, ticketState, onChange) {
     }
 }
 
-export function renderJobParamsBlock(paramsBlock, jobName, ticketState, onChange) {
+function renderJobBlock(paramsBlock, jobName, ticketState, onChange) {
     paramsBlock.innerHTML = '';
 
     const jobDef = jobsConfig[jobName];
 
     if (jobDef.parameters.length) {
-        const paramsRow = document.createElement('div');
-        paramsRow.className = 'field-row';
-        const paramsLabel = document.createElement('label');
-        paramsLabel.textContent = 'Parameters';
-        const paramsContainer = document.createElement('div');
-        renderParamInputList(paramsContainer, jobDef.parameters, ticketState.jobParamValues[jobName], onChange);
-        paramsRow.appendChild(paramsLabel);
-        paramsRow.appendChild(paramsContainer);
-        paramsBlock.appendChild(paramsRow);
+        const section = buildJobSection('Parameters');
+        renderParamInputList(
+            section.querySelector('.job-section-body'), jobDef.parameters, ticketState.paramValuesByJob[jobName], onChange
+        );
+        paramsBlock.appendChild(section);
     }
 
-    if (jobDef.environments.length) {
-        const envsRow = document.createElement('div');
-        envsRow.className = 'field-row';
-        const envsLabel = document.createElement('label');
-        envsLabel.textContent = 'Environments';
-        const envsContainer = document.createElement('div');
-        envsContainer.className = 'checkbox-list';
-        fillCheckboxList(
-            envsContainer,
-            jobDef.environments.map((env) => env.name),
-            ticketState.jobEnvSelections[jobName],
-            onChange
-        );
-        envsRow.appendChild(envsLabel);
-        envsRow.appendChild(envsContainer);
-        paramsBlock.appendChild(envsRow);
+    if (jobDef.promotions.length) {
+        const section = buildJobSection('Promotions');
+        const body = section.querySelector('.job-section-body');
+        body.classList.add('checkbox-list');
+        fillCheckboxList(body, jobDef.promotions, ticketState.selectedPromotionsByJob[jobName], onChange);
+        paramsBlock.appendChild(section);
     }
+}
+
+function buildJobSection(labelText) {
+    const section = jobSectionTemplate.content.firstElementChild.cloneNode(true);
+    section.querySelector('label').textContent = labelText;
+
+    return section;
 }

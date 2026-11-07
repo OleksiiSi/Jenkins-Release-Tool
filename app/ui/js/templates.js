@@ -1,7 +1,9 @@
 export const ticketCardTemplate = document.getElementById('ticketCardTemplate');
 export const checkboxRowTemplate = document.getElementById('checkboxRowTemplate');
-export const paramDefRowTemplate = document.getElementById('paramDefRowTemplate');
-export const envDefRowTemplate = document.getElementById('envDefRowTemplate');
-export const jobConfigCardTemplate = document.getElementById('jobConfigCardTemplate');
+export const jobsRowTemplate = document.getElementById('jobsRowTemplate');
+export const noJobsHintTemplate = document.getElementById('noJobsHintTemplate');
+export const parameterChipTemplate = document.getElementById('parameterChipTemplate');
+export const promotionChipTemplate = document.getElementById('promotionChipTemplate');
 export const paramInputRowTemplate = document.getElementById('paramInputRowTemplate');
 export const jobCheckboxRowTemplate = document.getElementById('jobCheckboxRowTemplate');
+export const jobSectionTemplate = document.getElementById('jobSectionTemplate');

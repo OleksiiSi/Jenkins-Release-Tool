@@ -11,9 +11,9 @@ class RunContext:
     Deliberately excludes the ThreadPoolExecutor: nothing outside Runner
     ever submits to it, so it's Runner's own internal implementation detail
     (how it schedules its own work), not something callers should inject.
-    Also excludes any settings-derived job/environment config - every
+    Also excludes any settings-derived job config - every
     JobRequest a Runner receives already carries its own resolved
-    parameters/environments (see core/models/types.py's JobRequest), so
+    parameters/promotions (see core/models/types.py's JobRequest), so
     there's nothing left for Runner to look up.
 
     :ivar jenkins_client: Authenticated client for all Jenkins REST calls.

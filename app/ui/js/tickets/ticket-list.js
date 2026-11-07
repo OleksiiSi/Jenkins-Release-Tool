@@ -5,11 +5,9 @@ import { hideModal } from '../tabs-modals.js';
 export function createTicketState() {
     return {
         ticketId: '',
-        generalParamValues: {},
         selectedJobs: new Set(),
-        jobParamValues: {},
-        jobEnvSelections: {},
-        selectedGeneralEnvironments: new Set(),
+        paramValuesByJob: {},
+        selectedPromotionsByJob: {},
     };
 }
 
