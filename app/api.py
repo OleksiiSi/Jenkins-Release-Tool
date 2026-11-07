@@ -30,8 +30,6 @@ class Api:
         )
         self._teams_client = MSTeamsClient(settings["notification_connectors"]["teams"]["webhook_url"])
 
-        self._jobs_config = settings["jobs_config"]
-
         context = RunContext(
             jenkins_client=self._jenkins_client,
             poll_interval_seconds=settings["job_run_config"]["poll_interval_minutes"] * 60,
@@ -54,7 +52,6 @@ class Api:
 
         user_input_check = validate(
             ticket_requests,
-            self._jobs_config,
             self._jenkins_client,
             self._teams_client,
             self._log_buffer,
