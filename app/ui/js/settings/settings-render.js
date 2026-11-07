@@ -1,5 +1,7 @@
+import { setJobPendingDeletion } from '../session-state.js';
+import { showModal } from '../tabs-modals.js';
 import { jobsRowTemplate, parameterChipTemplate, promotionChipTemplate } from '../templates.js';
-import { draftJobs, setDraftJobs } from './jobs-draft.js';
+import { draftJobs, setDraftJobs, deleteDraftPromotion } from './jobs-draft.js';
 
 export function renderSettingsForm(settings) {
     document.getElementById('jenkinsBaseUrl').value = settings.jenkins.base_url;
@@ -30,14 +32,27 @@ function buildJobsRow(jobName, job) {
 
     row.querySelector('.jobs-row-name').textContent = jobName;
     row.querySelector('.jobs-row-params').append(...job.parameters.map(buildParameterChip));
-    row.querySelector('.jobs-row-promotions').append(...job.promotions.map(buildPromotionChip));
+    row.querySelector('.jobs-row-promotions').append(
+        ...job.promotions.map((promotionName) => buildPromotionChip(jobName, promotionName))
+    );
+
+    row.querySelector('.jobs-row-remove').onclick = () => {
+        setJobPendingDeletion(jobName);
+        document.getElementById('deleteJobName').textContent = jobName;
+        showModal('deleteJobModal');
+    };
 
     return row;
 }
 
-function buildPromotionChip(promotion) {
+function buildPromotionChip(jobName, promotionName) {
     const chip = promotionChipTemplate.content.firstElementChild.cloneNode(true);
-    chip.textContent = promotion;
+
+    chip.querySelector('.chip-name').textContent = promotionName;
+    chip.querySelector('.chip-remove').onclick = () => {
+        deleteDraftPromotion(jobName, promotionName);
+        renderJobsTable();
+    };
 
     return chip;
 }

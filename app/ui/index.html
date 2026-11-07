@@ -114,7 +114,7 @@
                     <h3 id="jobsHeader">Jobs (0)</h3>
                     <p class="section-hint">Jobs, their parameters and their promotions, imported from Jenkins.</p>
                     <div class="jobs-table">
-                        <div class="jobs-row jobs-head"><div>Job</div><div>Parameters</div><div>Promotions</div></div>
+                        <div class="jobs-row jobs-head"><div>Job</div><div>Parameters</div><div>Promotions</div><div></div></div>
                         <div id="jobsTable"></div>
                         <div class="jobs-empty" id="jobsEmpty" hidden>No jobs yet. Add them from Jenkins.</div>
                     </div>
@@ -349,6 +349,18 @@
         </div>
     </div>
 
+    <!-- Delete job confirm modal (Settings > Jobs) -->
+    <div class="modal-overlay" id="deleteJobModal">
+        <div class="modal-box">
+            <h4>Delete job?</h4>
+            <p><b id="deleteJobName"></b> and its promotions will be removed from the list. The change applies when you press Save.</p>
+            <div class="modal-actions">
+                <button class="modal-btn-cancel">Cancel</button>
+                <button class="modal-btn-confirm">Delete</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Exit confirm modal -->
     <div class="modal-overlay" id="exitModal">
         <div class="modal-box">
@@ -440,7 +452,7 @@
         <span class="chip"><span class="chip-name"></span> <span class="chip-type"></span></span>
     </template>
     <template id="promotionChipTemplate">
-        <span class="chip"></span>
+        <span class="chip"><span class="chip-name"></span><button class="chip-remove" type="button" aria-label="Remove promotion">✕</button></span>
     </template>
 
     <!-- One row of the read-only Settings > Jobs table - cloned by renderJobsTable(). -->
@@ -449,6 +461,7 @@
             <div class="jobs-row-name"></div>
             <div class="jobs-row-params"></div>
             <div class="jobs-row-promotions"></div>
+            <button class="icon-btn jobs-row-remove" type="button" aria-label="Remove job">✕</button>
         </div>
     </template>
 

@@ -1,6 +1,8 @@
 import { collectSettingsFromForm } from './settings-collect.js';
+import { renderJobsTable } from './settings-render.js';
+import { deleteDraftJob } from './jobs-draft.js';
 import { showModal, hideModal } from '../tabs-modals.js';
-import { tickets } from '../session-state.js';
+import { tickets, jobPendingDeletion, setJobPendingDeletion } from '../session-state.js';
 import { pluralize } from '../utils.js';
 import { SETTINGS_LOCKED_MESSAGE } from './settings-lock.js';
 
@@ -31,6 +33,16 @@ export async function confirmSave() {
     }
 
     reloadOrAlert(await window.pywebview.api.save_settings(settings));
+}
+
+export function confirmDeleteJob() {
+    hideModal('deleteJobModal');
+    if (!jobPendingDeletion) return;
+
+    deleteDraftJob(jobPendingDeletion);
+    renderJobsTable();
+
+    setJobPendingDeletion(null);
 }
 
 export async function confirmReset() {
