@@ -115,6 +115,61 @@ class JenkinsClient(BaseClient):
 
         return {"building": False, "result": None}
 
+    def list_job_names(self) -> list[str]:
+        response = requests.get(
+            f"{self.base_url}/api/json",
+            params={"tree": "jobs[name]"},
+            auth=self._auth(),
+            timeout=15,
+        )
+        response.raise_for_status()
+
+        return [job["name"] for job in response.json().get("jobs", [])]
+
+    def get_job_definition(self, job_name: str) -> dict:
+        response = requests.get(
+            f"{self.base_url}/job/{job_name}/api/json",
+            params={
+                "tree": "property[parameterDefinitions[name,type,defaultParameterValue[name,value],choices]]"
+            },
+            auth=self._auth(),
+            timeout=15,
+        )
+        response.raise_for_status()
+
+        parameters = []
+        unsupported_parameters = []
+
+        for job_property in response.json().get("property", []):
+            for raw_parameter_definition in job_property.get("parameterDefinitions", []):
+                parameter = self._parse_parameter_definition(raw_parameter_definition)
+
+                if parameter is None:
+                    unsupported_parameters.append(raw_parameter_definition["name"])
+                else:
+                    parameters.append(parameter)
+
+        return {
+            "parameters": parameters,
+            "unsupported_parameters": unsupported_parameters,
+            "promotions": self._list_job_promotion_names(job_name),
+        }
+
+    def _list_job_promotion_names(self, job_name: str) -> list[str]:
+        response = requests.get(
+            f"{self.base_url}/job/{job_name}/promotion/api/json",
+            params={"tree": "processes[name]"},
+            auth=self._auth(),
+            timeout=15,
+        )
+
+        if response.status_code == 404:
+            return []
+
+        response.raise_for_status()
+
+        return [promotion["name"] for promotion in response.json().get("processes", [])]
+
     def _get_latest_promotion(self, job_name: str, build_number: int, promotion_name: str) -> dict | None:
         response = requests.get(
             f"{self.base_url}/job/{job_name}/{build_number}/api/json",
