@@ -1,6 +1,7 @@
 import { jobsConfig, generalEnvironmentsConfig } from './app-config.js';
 import { tickets, setRunInProgressFlag, clearTickets } from './session-state.js';
 import { updateTicketCount } from './tickets/ticket-list.js';
+import { setSettingsLocked } from './settings/settings-lock.js';
 
 function buildJobRequest(jobName, ticketState) {
     const jobDef = jobsConfig[jobName];
@@ -66,6 +67,7 @@ export async function runAll() {
 
 export function setRunInProgress(inProgress) {
     setRunInProgressFlag(inProgress);
+    setSettingsLocked(inProgress);
 
     document.getElementById('runStatus').textContent = inProgress ? 'Running…' : 'Ready to run';
 }

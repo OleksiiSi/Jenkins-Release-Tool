@@ -365,6 +365,20 @@ body {
 .error-banner.show { display: block; }
 .error-banner ul { margin: 4px 0 0; padding-left: 18px; }
 
+/* ---------- Settings lock banner ---------- */
+.lock-banner {
+    background: rgba(217,164,65,.12);
+    border: 1px solid var(--warn);
+    color: var(--warn);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 12px;
+    margin: 0 16px 12px;
+    display: none;
+}
+.lock-banner.show { display: block; }
+[inert] { opacity: .55; }
+
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
