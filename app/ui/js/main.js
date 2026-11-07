@@ -6,7 +6,7 @@ import {
     addGeneralEnvRow,
     addJobConfigCard
 } from './settings/settings-render.js';
-import {onSaveClicked, confirmSaveAndRestart, confirmReset} from './settings/settings-actions.js';
+import {onSaveClicked, confirmSave, confirmReset} from './settings/settings-actions.js';
 import {updateTokenStatusUI, saveToken, changeToken} from './token.js';
 import {setRunInProgress, runAll} from './run.js';
 import {refreshConnectionChips} from './connection.js';
@@ -63,7 +63,7 @@ function wireStaticControls() {
     });
 
     const modalConfirmHandlers = {
-        restartModal: confirmSaveAndRestart,
+        saveModal: confirmSave,
         removeTicketModal: confirmRemoveTicket,
         exitModal: confirmExitApp,
         resetModal: confirmReset,

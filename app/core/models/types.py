@@ -23,6 +23,13 @@ class PromotionStatus(StrEnum):
     FAILED = "failed"
 
 
+class SettingsStatus(StrEnum):
+    """Outcome of an Api call that changes settings or the token; LOCKED means a run is in progress."""
+
+    OK = "ok"
+    LOCKED = "locked"
+
+
 class LogLevel(StrEnum):
     """Matches the UI's log-line color classes: info/ok/fail/warn."""
 

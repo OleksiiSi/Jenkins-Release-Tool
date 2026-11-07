@@ -337,14 +337,14 @@
         </div>
     </div>
 
-    <!-- Restart confirm modal -->
-    <div class="modal-overlay" id="restartModal">
+    <!-- Save confirm modal - only opened when ticket cards would be cleared -->
+    <div class="modal-overlay" id="saveModal">
         <div class="modal-box">
-            <h4>Restart required</h4>
-            <p>Settings changes will apply after the app restarts. Restart now?</p>
+            <h4>Save settings?</h4>
+            <p>Saving will clear <span id="saveModalTickets"></span> on screen. Save anyway?</p>
             <div class="modal-actions">
                 <button class="modal-btn-cancel">Cancel</button>
-                <button class="modal-btn-confirm primary">Restart</button>
+                <button class="modal-btn-confirm primary">Save</button>
             </div>
         </div>
     </div>
@@ -376,7 +376,7 @@
     <div class="modal-overlay" id="resetModal">
         <div class="modal-box">
             <h4>Reset settings?</h4>
-            <p>This will restore jobs, environments, the Jenkins URL, and other settings to their default values. Current changes will be lost. The app will restart to apply them.</p>
+            <p>This will restore jobs, environments, the Jenkins URL, and other settings to their default values. Current changes will be lost, and any tickets on screen will be cleared.</p>
             <div class="modal-actions">
                 <button class="modal-btn-cancel">Cancel</button>
                 <button class="modal-btn-confirm">Reset</button>

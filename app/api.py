@@ -1,5 +1,4 @@
 import os
-import sys
 
 import requests
 import webview
@@ -9,7 +8,7 @@ from core.validation import validate
 from core.clients.jenkins import JenkinsClient
 from core.clients.ms_teams import MSTeamsClient
 from core.log_buffer import LogBuffer
-from core.models import JobRequest, TicketEnvRequest
+from core.models import JobRequest, SettingsStatus, TicketEnvRequest
 from core.models.run_context import RunContext
 from core.runner import Runner
 
@@ -93,15 +92,32 @@ class Api:
     def get_settings(self) -> dict:
         return settings_manager.load_settings()
 
-    def save_settings(self, data: dict) -> None:
+    def save_settings(self, data: dict) -> dict:
+        if self._runner.is_in_progress:
+            return {"status": SettingsStatus.LOCKED}
+
         settings_manager.save_settings(data)
+        self._apply_settings()
+
+        return {"status": SettingsStatus.OK}
 
     def reset_settings(self) -> dict:
-        return settings_manager.reset_to_defaults()
+        if self._runner.is_in_progress:
+            return {"status": SettingsStatus.LOCKED}
+
+        settings_manager.reset_to_defaults()
+        self._apply_settings()
+
+        return {"status": SettingsStatus.OK}
 
     def save_token(self, token: str) -> dict:
+        if self._runner.is_in_progress:
+            return {"status": SettingsStatus.LOCKED, **self.get_token_status()}
+
         secrets.set_token(token)
-        return self.get_token_status()
+        self._apply_settings()
+
+        return {"status": SettingsStatus.OK, **self.get_token_status()}
 
     def get_token_status(self) -> dict:
         return {"saved": secrets.has_token()}
@@ -111,13 +127,6 @@ class Api:
             "jenkins": self._jenkins_client.check_connection(),
             "teams": self._teams_client.check_connection(),
         }
-
-    def restart_app(self) -> None:
-        if self._window is not None:
-            self._window.is_exiting = True
-            self._window.destroy()
-
-        os.execv(sys.executable, [sys.executable] + sys.argv)
 
     def exit_app(self) -> None:
         if self._window is not None:

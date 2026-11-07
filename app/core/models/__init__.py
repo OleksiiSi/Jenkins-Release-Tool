@@ -6,6 +6,7 @@ from core.models.types import (
     LogLevel,
     PromotionResult,
     PromotionStatus,
+    SettingsStatus,
     TicketEnvRequest,
     ValidationResult,
 )
@@ -18,6 +19,7 @@ __all__ = [
     "LogLevel",
     "PromotionResult",
     "PromotionStatus",
+    "SettingsStatus",
     "TicketEnvRequest",
     "ValidationResult",
 ]

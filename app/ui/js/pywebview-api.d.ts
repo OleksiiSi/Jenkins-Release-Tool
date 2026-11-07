@@ -80,6 +80,11 @@ interface JenkinsError {
     error: string;
 }
 
+// Mirrors core.models.SettingsStatus; "locked" means a run is in progress.
+interface SettingsResult {
+    status: "ok" | "locked";
+}
+
 interface PywebviewApi {
     run_all(ticketRequests: TicketRequest[]): Promise<RunAllResult>;
     get_new_logs(): Promise<LogEntryJson[]>;
@@ -87,11 +92,10 @@ interface PywebviewApi {
     list_jenkins_jobs(): Promise<{ jobs: string[] } | JenkinsError>;
     get_jenkins_job(jobName: string): Promise<JenkinsJobDefinition | JenkinsError>;
     get_settings(): Promise<Settings>;
-    save_settings(data: Settings): Promise<void>;
-    reset_settings(): Promise<Settings>;
-    save_token(token: string): Promise<TokenStatus>;
+    save_settings(data: Settings): Promise<SettingsResult>;
+    reset_settings(): Promise<SettingsResult>;
+    save_token(token: string): Promise<SettingsResult & TokenStatus>;
     get_token_status(): Promise<TokenStatus>;
     get_connection_status(): Promise<ConnectionStatus>;
-    restart_app(): Promise<void>;
     exit_app(): Promise<void>;
 }

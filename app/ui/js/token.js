@@ -1,10 +1,18 @@
+import { SETTINGS_LOCKED_MESSAGE } from './settings/settings-lock.js';
+
 export async function saveToken() {
     const input = document.getElementById('tokenInput');
 
     if (!input.value) { alert('Enter a token before saving'); return; }
 
-    const status = await window.pywebview.api.save_token(input.value);
-    updateTokenStatusUI(status.saved);
+    const result = await window.pywebview.api.save_token(input.value);
+
+    if (result.status === 'locked') {
+        alert(SETTINGS_LOCKED_MESSAGE);
+        return;
+    }
+
+    updateTokenStatusUI(result.saved);
 }
 
 export function changeToken() {

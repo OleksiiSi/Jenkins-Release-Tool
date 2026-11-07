@@ -1,5 +1,7 @@
 import { collectSettingsFromForm } from './settings-collect.js';
 import { showModal, hideModal } from '../tabs-modals.js';
+import { tickets } from '../session-state.js';
+import { SETTINGS_LOCKED_MESSAGE } from './settings-lock.js';
 
 export function onSaveClicked() {
     const { errors } = collectSettingsFromForm();
@@ -9,25 +11,39 @@ export function onSaveClicked() {
         return;
     }
 
-    showModal('restartModal');
+    if (!tickets.length) {
+        confirmSave();
+        return;
+    }
+
+    const count = tickets.length;
+    document.getElementById('saveModalTickets').textContent = `${count} ticket${count === 1 ? '' : 's'}`;
+    showModal('saveModal');
 }
 
-export async function confirmSaveAndRestart() {
+export async function confirmSave() {
     const { settings, errors } = collectSettingsFromForm();
 
-    hideModal('restartModal');
+    hideModal('saveModal');
     if (errors.length) {
         alert('Fix the following before saving:\n' + errors.map((error) => `- ${error}`).join('\n'));
         return;
     }
 
-    await window.pywebview.api.save_settings(settings);
-    await window.pywebview.api.restart_app();
+    reloadOrAlert(await window.pywebview.api.save_settings(settings));
 }
 
 export async function confirmReset() {
     hideModal('resetModal');
 
-    await window.pywebview.api.reset_settings();
-    await window.pywebview.api.restart_app();
+    reloadOrAlert(await window.pywebview.api.reset_settings());
+}
+
+// Reloading the page makes the main screen rebuild its ticket cards from the freshly applied settings.
+function reloadOrAlert(result) {
+    if (result.status === 'ok') {
+        window.location.reload();
+    } else {
+        alert(SETTINGS_LOCKED_MESSAGE);
+    }
 }
