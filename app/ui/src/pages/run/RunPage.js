@@ -1,0 +1,52 @@
+import { html } from 'htm/preact';
+import { useSignal } from '@preact/signals';
+import { MessageBanner } from '../../components/MessageBanner.js';
+import { runStore } from '../../stores/run.js';
+import { screenStore } from '../../stores/screen.js';
+import { settingsStore } from '../../stores/settings.js';
+import { ticketsStore } from '../../stores/tickets.js';
+import { TicketCard } from './TicketCard.js';
+
+export function RunPage() {
+  const isTokenMissing = useSignal(false);
+  const errors = useSignal([]);
+  const tickets = ticketsStore.ticketList.value;
+  const count = ticketsStore.ticketCount.value;
+  const jobsConfig = settingsStore.savedSettings.value.jobs_config;
+
+  async function onRunAllClicked() {
+    const result = await runStore.runAll();
+    isTokenMissing.value = result.token_missing;
+    errors.value = result.errors;
+  }
+
+  function onOpenSettingsClicked(event) {
+    event.preventDefault();
+    screenStore.switchToPage('settings');
+  }
+
+  return html`
+    <div class="main">
+      <div class="tickets-col">
+        <div class="tickets-header">
+          <h2>Tickets (${count})</h2>
+          <button class="add-ticket-btn" onClick=${() => ticketsStore.addTicket()}>+ Add ticket</button>
+        </div>
+
+        <${MessageBanner} messageType="error" message=${isTokenMissing.value ? "Can't start — Jenkins API token is not set." : null}>
+          <a href="#" onClick=${onOpenSettingsClicked}>Open settings →</a>
+        <//>
+        <${MessageBanner} messageType="error" message=${errors.value.length ? "Can't start — there are errors:" : null} errors=${errors.value} />
+
+        <div class="tickets-list">
+          ${tickets.map((ticket, index) => html`<${TicketCard} key=${ticket.cardUid} ticket=${ticket} index=${index} jobsConfig=${jobsConfig} />`)}
+        </div>
+
+        <div class="run-panel">
+          <button class="run-btn" onClick=${onRunAllClicked}>▶ Run all (${count} tickets)</button>
+          <span class="run-status">${runStore.isRunInProgress.value ? 'Running…' : 'Ready to run'}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}

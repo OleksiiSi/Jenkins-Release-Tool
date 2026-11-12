@@ -9,7 +9,7 @@ from core.config import APP_DIR
 from core.notifications import notify_toast
 
 INDEX_HTML_PATH = APP_DIR / "ui" / "index.html"
-TRAY_ICON_PATH = APP_DIR / "ui" / "assets" / "tray_icon.ico"
+TRAY_ICON_PATH = APP_DIR / "tray_icon.ico"
 
 
 def main() -> None:

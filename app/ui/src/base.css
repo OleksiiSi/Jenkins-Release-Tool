@@ -1,0 +1,79 @@
+:root {
+    --bg: #1e1f24;
+    --panel: #26282f;
+    --panel-alt: #2d2f38;
+    --border: #383b45;
+    --text: #e6e7eb;
+    --text-dim: #9295a1;
+    --accent: #5b8cff;
+    --accent-dim: #3a4a7a;
+    --ok: #4caf7d;
+    --fail: #e0616b;
+    --warn: #d9a441;
+    --radius: 8px;
+    font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#app {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* ---------- Shared by 2+ components ---------- */
+.icon-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 15px;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+.icon-btn:hover { color: var(--fail); background: rgba(224,97,107,.12); }
+
+.settings-input {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+}
+.settings-input:focus { outline: none; border-color: var(--accent); }
+.settings-input.error { border-color: var(--fail); }
+.settings-row { display: flex; gap: 10px; }
+.settings-row .settings-input { flex: 1; }
+
+.list-add-btn {
+    align-self: flex-start;
+    background: none;
+    border: 1px dashed var(--border);
+    color: var(--text-dim);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 4px;
+}
+.list-add-btn:hover { color: var(--text); border-color: var(--accent-dim); }
+
+.jobs-empty { padding: 10px 14px; font-size: 12px; color: var(--text-dim); }
+.jobs-empty a { color: var(--accent); }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }

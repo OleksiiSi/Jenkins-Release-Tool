@@ -1,0 +1,63 @@
+.jobs-table-frame {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--panel);
+    overflow: hidden;
+}
+.jobs-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+/* Column widths include the cell padding below: 14 + 130 + 6 and 6 + 32 + 14. */
+.jobs-col-name { width: 150px; }
+.jobs-col-remove { width: 52px; }
+
+.jobs-table th,
+.jobs-table td {
+    padding: 9px 6px;
+    text-align: left;
+    vertical-align: top;
+}
+.jobs-table th:first-child,
+.jobs-table td:first-child { padding-left: 14px; }
+.jobs-table th:last-child,
+.jobs-table td:last-child { padding-right: 14px; }
+
+.jobs-row { border-bottom: 1px solid var(--border); }
+tbody .jobs-row:last-child { border-bottom: none; }
+.jobs-head {
+    background: var(--panel-alt);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--text-dim);
+}
+.jobs-head th {
+    padding-top: 7px;
+    padding-bottom: 7px;
+    font-weight: normal;
+    vertical-align: middle;
+}
+.jobs-table .jobs-row-name { font-weight: 600; padding-top: 11px; }
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 2px 4px 2px 0;
+    padding: 1px 9px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    font-size: 12px;
+}
+.chip-type { font-size: 10px; text-transform: uppercase; color: var(--text-dim); }
+.chip-remove {
+    background: none;
+    border: none;
+    padding: 0 2px;
+    color: var(--text-dim);
+    font-size: 11px;
+    cursor: pointer;
+}
+.chip-remove:hover { color: var(--fail); }

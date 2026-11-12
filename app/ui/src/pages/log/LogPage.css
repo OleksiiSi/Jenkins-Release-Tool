@@ -1,0 +1,41 @@
+.log-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 14px 16px;
+}
+.log-panel h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-dim);
+    margin: 0 0 8px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+}
+.log-panel h2 .clear-btn {
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: 500;
+}
+.log-box {
+    flex: 1;
+    background: #16171b;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-y: auto;
+}
+.log-line { white-space: pre-wrap; }
+.log-line .ts { color: var(--text-dim); }
+.log-line.ok-line { color: var(--ok); }
+.log-line.fail-line { color: var(--fail); }
+.log-line.warn-line { color: var(--warn); }
+.log-line.info-line { color: var(--text); }

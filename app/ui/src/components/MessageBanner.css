@@ -1,0 +1,19 @@
+.message-banner {
+    border: 1px solid;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 12px;
+    margin: 0 16px 12px;
+}
+.message-banner.error {
+    background: rgba(224,97,107,.12);
+    border-color: var(--fail);
+    color: #ffb3b8;
+}
+.message-banner.success {
+    background: rgba(76,175,125,.12);
+    border-color: var(--ok);
+    color: #a6e3c1;
+}
+.message-banner ul { margin: 4px 0 0; padding-left: 18px; }
+.message-banner a { color: inherit; text-decoration: underline; }

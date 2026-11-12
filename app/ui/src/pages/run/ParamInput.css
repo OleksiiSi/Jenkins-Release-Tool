@@ -1,0 +1,12 @@
+.param-text-input {
+    width: 100%;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 13px;
+}
+.param-text-input:focus { outline: none; border-color: var(--accent); }
+
+.param-input-row { margin-bottom: 12px; }

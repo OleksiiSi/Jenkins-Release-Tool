@@ -1,0 +1,5 @@
+.settings-field .token-label { display: flex; justify-content: space-between; align-items: center; }
+.token-status { color: var(--warn); font-size: 11px; }
+.token-status.saved { color: var(--ok); }
+.settings-row .list-add-btn { margin: 0; flex-shrink: 0; }
+.token-hint { font-size: 11px; color: var(--text-dim); margin-top: 6px; }

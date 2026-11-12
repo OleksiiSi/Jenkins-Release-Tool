@@ -51,7 +51,7 @@ poetry run pyinstaller `
     --onedir `
     --contents-directory bin `
     --noconsole `
-    --icon "$(Join-Path $AppDir 'ui\assets\tray_icon.ico')" `
+    --icon "$(Join-Path $AppDir 'tray_icon.ico')" `
     --distpath (Join-Path $BuildDir "dist") `
     --workpath (Join-Path $BuildDir "build") `
     --specpath $BuildDir `
@@ -69,6 +69,7 @@ $AppDist = Join-Path $BuildDir "dist\ReleaseTool"
 Copy-Item (Join-Path $AppDir "ui") (Join-Path $AppDist "ui") -Recurse
 Copy-Item (Join-Path $AppDir "settings.json") (Join-Path $AppDist "settings.json")
 Copy-Item (Join-Path $AppDir "settings.default.json") (Join-Path $AppDist "settings.default.json")
+Copy-Item (Join-Path $AppDir "tray_icon.ico") (Join-Path $AppDist "tray_icon.ico")
 
 if ($SkipInstaller) {
     Write-Host "Done (installer step skipped). App folder: packaging\dist\ReleaseTool" -ForegroundColor Green
