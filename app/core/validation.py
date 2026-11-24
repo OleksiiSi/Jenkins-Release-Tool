@@ -40,7 +40,8 @@ def _validate_connectivity(
         else:
             errors.append("Jenkins connection check failed")
             log_buffer.append(
-                f"[System] Jenkins connection check failed: {jenkins_client.last_check_detail}", LogLevel.FAILURE
+                f"[System][Pre-Run Validation][Connection Check] Jenkins connection check failed: {jenkins_client.last_check_detail}",
+                LogLevel.FAILURE,
             )
 
     if teams_client.webhook_url.strip():
@@ -48,7 +49,8 @@ def _validate_connectivity(
             _log_connectivity_pass(log_buffer, "Teams", teams_client)
         else:
             log_buffer.append(
-                f"[System] Teams connection check failed: {teams_client.last_check_detail}", LogLevel.FAILURE
+                f"[System][Pre-Run Validation][Connection Check] Teams connection check failed: {teams_client.last_check_detail}",
+                LogLevel.FAILURE,
             )
 
     return errors
@@ -56,6 +58,9 @@ def _validate_connectivity(
 
 def _log_connectivity_pass(log_buffer: LogBuffer, service_name: str, client: JenkinsClient | MSTeamsClient) -> None:
     if client.last_check_was_cached:
-        log_buffer.append(f"[System] {service_name} connection check skipped (cached, last check OK)", LogLevel.INFO)
+        log_buffer.append(
+            f"[System][Pre-Run Validation][Connection Check] {service_name} connection check skipped (cached, last check OK)",
+            LogLevel.INFO,
+        )
     else:
-        log_buffer.append(f"[System] {service_name} connection check passed", LogLevel.SUCCESS)
+        log_buffer.append(f"[System][Pre-Run Validation][Connection Check] {service_name} connection check passed", LogLevel.SUCCESS)

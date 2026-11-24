@@ -5,13 +5,13 @@ import { settingsStore } from './settings.js';
 // Exported as the class, not an instance: AddJobsWindow creates one per open, so closing the window drops its state.
 export const AddJobsModel = createModel(() => {
   const allJobs = signal(null); // { [job]: JenkinsJobDefinition }, null until loaded
-  const listError = signal(null);
+  const hasLoadFailed = signal(false);
   const searchInputText = signal('');
   const expandedJobs = signal([]);
   const selectedJobsAndPromotions = signal({}); // { [job]: string[] }
 
   // The window disables Refresh while this is true: two calls in flight could answer out of order.
-  const isLoading = computed(() => allJobs.value === null && listError.value === null);
+  const isLoading = computed(() => allJobs.value === null && !hasLoadFailed.value);
 
   const matchingJobNames = computed(() => {
     const needle = searchInputText.value.trim().toLowerCase();
@@ -52,20 +52,20 @@ export const AddJobsModel = createModel(() => {
     return states;
   });
 
-  // Python only turns RequestException into {error}; any other throw must not leave the window stuck loading.
+  // Python answers null and logs the reason. A rejected call must not leave the window stuck loading either.
   async function loadJobs() {
     try {
       const result = await api().list_jenkins_job_definitions();
-      if (result.error) listError.value = result.error;
-      else allJobs.value = result.jobs;
+      allJobs.value = result.jobs;
     } catch (error) {
-      listError.value = String(error);
+      console.error(error);
     }
+    hasLoadFailed.value = allJobs.value === null;
   }
 
   function refresh() {
     allJobs.value = null;
-    listError.value = null;
+    hasLoadFailed.value = false;
     expandedJobs.value = [];
     selectedJobsAndPromotions.value = {};
     return loadJobs();
@@ -109,7 +109,7 @@ export const AddJobsModel = createModel(() => {
 
   return {
     allJobs: computed(() => allJobs.value),
-    listError: computed(() => listError.value),
+    hasLoadFailed: computed(() => hasLoadFailed.value),
     searchInputText: computed(() => searchInputText.value),
     expandedJobs: computed(() => expandedJobs.value),
     selectedJobsAndPromotions: computed(() => selectedJobsAndPromotions.value),

@@ -1,6 +1,5 @@
 import os
 
-import requests
 import webview
 
 from core import secrets, settings_manager
@@ -8,7 +7,7 @@ from core.validation import validate
 from core.clients.jenkins import JenkinsClient
 from core.clients.ms_teams import MSTeamsClient
 from core.log_buffer import LogBuffer
-from core.models import JobRequest, SettingsStatus, TicketEnvRequest
+from core.models import JobRequest, LogLevel, SettingsStatus, TicketEnvRequest
 from core.models.run_context import RunContext
 from core.runner import Runner
 
@@ -60,7 +59,6 @@ class Api:
         if not user_input_check.passed:
             return {"errors": user_input_check.errors, "token_missing": user_input_check.token_missing}
 
-        self._log_buffer.clear_before_new_run()
         self._runner.start(ticket_requests)
 
         return {"errors": [], "token_missing": False}
@@ -77,8 +75,11 @@ class Api:
     def list_jenkins_job_definitions(self) -> dict:
         try:
             return {"jobs": self._jenkins_client.list_job_definitions()}
-        except requests.RequestException as exc:
-            return {"error": f"Jenkins request failed: {exc}"}
+        except Exception as exc:
+            self._log_buffer.append(
+                f"[System][Settings][Add Jobs and Promotions] Loading jobs from Jenkins failed: {exc}", LogLevel.FAILURE
+            )
+            return {"jobs": None}
 
     def get_settings(self) -> dict:
         return settings_manager.load_settings()

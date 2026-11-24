@@ -56,10 +56,6 @@ interface JenkinsJobDefinition {
     promotions: string[];
 }
 
-interface JenkinsError {
-    error: string;
-}
-
 // Mirrors core.models.SettingsStatus; "locked" means a run is in progress.
 interface SettingsResult {
     status: "ok" | "locked";
@@ -69,7 +65,8 @@ interface PywebviewApi {
     run_all(ticketRequests: TicketRequest[]): Promise<RunAllResult>;
     get_new_logs(): Promise<LogEntryJson[]>;
     is_runner_finished(): Promise<boolean>;
-    list_jenkins_job_definitions(): Promise<{ jobs: Record<string, JenkinsJobDefinition> } | JenkinsError>;
+    // null: it failed, and the reason is in the log
+    list_jenkins_job_definitions(): Promise<{ jobs: Record<string, JenkinsJobDefinition> | null }>;
     get_settings(): Promise<Settings>;
     save_settings(data: Settings): Promise<SettingsResult>;
     reset_settings(): Promise<SettingsResult>;

@@ -28,7 +28,8 @@ class Runner:
 
     def start(self, tickets: list[TicketEnvRequest]) -> None:
         self.context.log_buffer.append(
-            f"[System] Run started for tickets: {', '.join(ticket.ticket_id for ticket in tickets)}", LogLevel.INFO
+            f"[System][Run Execution][Run All] Run started for tickets: {', '.join(ticket.ticket_id for ticket in tickets)}",
+            LogLevel.INFO,
         )
 
         all_new_futures: list[Future] = []

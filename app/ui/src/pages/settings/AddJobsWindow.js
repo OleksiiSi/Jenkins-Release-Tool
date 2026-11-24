@@ -3,6 +3,7 @@ import { useModel } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { Modal } from '../../components/Modal.js';
 import { AddJobsModel } from '../../stores/add-jobs.js';
+import { screenStore } from '../../stores/screen.js';
 import { settingsStore } from '../../stores/settings.js';
 import { pluralize } from '../../utils.js';
 
@@ -64,8 +65,24 @@ function JobRow({ model, jobName }) {
   `;
 }
 
-function JobList({ model }) {
-  if (model.listError.value) return html`<div class="add-jobs-state error">${model.listError.value}</div>`;
+function LoadError({ onClose }) {
+  function onOpenLogClicked() {
+    onClose();
+    screenStore.switchToPage('log');
+  }
+
+  return html`
+    <div class="add-jobs-error" role="alert">
+      <div class="add-jobs-error-icon" aria-hidden="true">!</div>
+      <div class="add-jobs-error-title">Snap, something went wrong</div>
+      <div class="add-jobs-error-text">The jobs couldn't be loaded from Jenkins. Please check the Log for details.</div>
+      <button class="modal-btn-cancel" type="button" onClick=${onOpenLogClicked}>Open the Log</button>
+    </div>
+  `;
+}
+
+function JobList({ model, onClose }) {
+  if (model.hasLoadFailed.value) return html`<${LoadError} onClose=${onClose} />`;
   if (model.allJobs.value === null) return html`<div class="add-jobs-state">Loading jobs…</div>`;
 
   const matchingJobNames = model.matchingJobNames.value;
@@ -101,7 +118,7 @@ export function AddJobsWindow({ onClose }) {
                   onClick=${() => model.refresh()}>↻ Refresh</button>
         </div>
         <p class="add-jobs-hint">Tick the promotions you want. A job's parameters are imported along with it.</p>
-        <div class="add-jobs-list"><${JobList} model=${model} /></div>
+        <div class="add-jobs-list"><${JobList} model=${model} onClose=${onClose} /></div>
       </div>
 
       <div class="add-jobs-foot">

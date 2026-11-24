@@ -19,7 +19,3 @@ class LogBuffer:
             self._entries = []
 
             return new_entries
-
-    def clear_before_new_run(self) -> None:
-        with self._lock:
-            self._entries = []
