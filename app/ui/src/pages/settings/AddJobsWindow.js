@@ -6,31 +6,60 @@ import { AddJobsModel } from '../../stores/add-jobs.js';
 import { settingsStore } from '../../stores/settings.js';
 import { pluralize } from '../../utils.js';
 
+function UsedBadge() {
+  return html`<span class="add-job-badge">Already used</span>`;
+}
+
+function UnsupportedParametersNote({ model, jobName }) {
+  const unsupportedParameters = model.allJobs.value[jobName].unsupported_parameters;
+  if (unsupportedParameters.length === 0) return null;
+
+  return html`<div class="add-job-note">Not supported (Jenkins default is used): ${unsupportedParameters.join(', ')}</div>`;
+}
+
 function PromotionList({ model, jobName }) {
   const { promotions } = model.allJobs.value[jobName];
   if (promotions.length === 0) return html`<div class="add-job-state">No promotions</div>`;
 
-  const ticked = model.selectedJobsAndPromotions.value[jobName] ?? [];
-  return promotions.map((promotionName) => html`
-    <label class="add-job-promotion" key=${promotionName}>
-      <input type="checkbox" checked=${ticked.includes(promotionName)}
-             onChange=${() => model.togglePromotion(jobName, promotionName)} />
-      ${promotionName}
-    </label>
-  `);
+  const { selectablePromotions } = model.jobStates.value[jobName];
+  const selectedPromotions = model.selectedJobsAndPromotions.value[jobName] ?? [];
+
+  return promotions.map((promotionName) => {
+    const isPromotionInDraftSettings = !selectablePromotions.includes(promotionName);
+    return html`
+      <label class=${isPromotionInDraftSettings ? 'add-job-promotion used' : 'add-job-promotion'} key=${promotionName}>
+        <input type="checkbox" disabled=${isPromotionInDraftSettings}
+               checked=${isPromotionInDraftSettings || selectedPromotions.includes(promotionName)}
+               onChange=${() => model.togglePromotion(jobName, promotionName)} />
+        ${promotionName} ${isPromotionInDraftSettings ? html`<${UsedBadge} />` : null}
+      </label>
+    `;
+  });
 }
 
 function JobRow({ model, jobName }) {
   const isExpanded = model.expandedJobs.value.includes(jobName);
+  const { isFullyInDraftSettings, isFullySelected, isPartlySelected } = model.jobStates.value[jobName];
 
   return html`
-    <div class="add-job">
-      <button class="add-job-toggle" type="button" aria-expanded=${isExpanded}
-              onClick=${() => model.toggleExpanded(jobName)}>
-        <span class="add-job-chevron">${isExpanded ? '▾' : '▸'}</span>
-        <span class="add-job-name">${jobName}</span>
-      </button>
-      ${isExpanded ? html`<div class="add-job-kids"><${PromotionList} model=${model} jobName=${jobName} /></div>` : null}
+    <div class=${isFullyInDraftSettings ? 'add-job used' : 'add-job'}>
+      <div class="add-job-row">
+        <input type="checkbox" aria-label=${jobName} disabled=${isFullyInDraftSettings}
+               checked=${isFullyInDraftSettings || isFullySelected} indeterminate=${isPartlySelected}
+               onChange=${() => model.toggleJob(jobName)} />
+        <button class="add-job-toggle" type="button" aria-expanded=${isExpanded}
+                onClick=${() => model.toggleExpanded(jobName)}>
+          <span class="add-job-chevron">${isExpanded ? '▾' : '▸'}</span>
+          <span class="add-job-name">${jobName}</span>
+        </button>
+        ${isFullyInDraftSettings ? html`<${UsedBadge} />` : null}
+      </div>
+      ${isExpanded ? html`
+        <div class="add-job-kids">
+          <${UnsupportedParametersNote} model=${model} jobName=${jobName} />
+          <${PromotionList} model=${model} jobName=${jobName} />
+        </div>
+      ` : null}
     </div>
   `;
 }
@@ -46,7 +75,7 @@ function JobList({ model }) {
 
 export function AddJobsWindow({ onClose }) {
   const model = useModel(AddJobsModel);
-  const { promotionsCount, newJobsCount, existingJobsCount } = model.summary.value;
+  const selectedPromotionsPerJob = Object.values(model.selectedJobsAndPromotions.value);
 
   useEffect(() => {
     model.loadJobs();
@@ -77,11 +106,11 @@ export function AddJobsWindow({ onClose }) {
 
       <div class="add-jobs-foot">
         <span class="add-jobs-summary">
-          ${pluralize(promotionsCount, 'promotion')} selected · ${pluralize(newJobsCount, 'new job')}, ${pluralize(existingJobsCount, 'existing job')}
+          ${pluralize(selectedPromotionsPerJob.flat().length, 'promotion')} selected in ${pluralize(selectedPromotionsPerJob.length, 'job')}
         </span>
         <div class="modal-actions">
           <button class="modal-btn-cancel" type="button" onClick=${onClose}>Cancel</button>
-          <button class="modal-btn-confirm primary" type="button" disabled=${promotionsCount === 0}
+          <button class="modal-btn-confirm primary" type="button" disabled=${selectedPromotionsPerJob.length === 0}
                   onClick=${onAddSelectedClicked}>Add selected</button>
         </div>
       </div>

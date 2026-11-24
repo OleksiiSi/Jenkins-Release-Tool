@@ -19,23 +19,37 @@ export const AddJobsModel = createModel(() => {
   });
 
   function getJobsToAdd() {
-    const jobs = {};
-    for (const [jobName, ticked] of Object.entries(selectedJobsAndPromotions.value)) {
+    const jobsToAdd = {};
+    for (const [jobName, selectedPromotions] of Object.entries(selectedJobsAndPromotions.value)) {
       const { parameters, promotions } = allJobs.value[jobName];
-      jobs[jobName] = { parameters, promotions: promotions.filter((promotion) => ticked.includes(promotion)) };
+      jobsToAdd[jobName] = {
+        parameters,
+        promotions: promotions.filter((promotion) => selectedPromotions.includes(promotion)),
+      };
     }
-    return jobs;
+    return jobsToAdd;
   }
 
-  const summary = computed(() => {
+  // { [job]: what its checkbox and badges show }
+  const jobStates = computed(() => {
     const jobsConfig = settingsStore.draftSettings.value.jobs_config;
-    const jobs = getJobsToAdd();
-    const addedJobNames = Object.keys(jobs);
-    return {
-      promotionsCount: addedJobNames.reduce((total, jobName) => total + jobs[jobName].promotions.length, 0),
-      newJobsCount: addedJobNames.filter((jobName) => !(jobName in jobsConfig)).length,
-      existingJobsCount: addedJobNames.filter((jobName) => jobName in jobsConfig).length,
-    };
+    const states = {};
+
+    for (const [jobName, { promotions }] of Object.entries(allJobs.value ?? {})) {
+      const promotionsInDraftSettings = jobsConfig[jobName]?.promotions ?? [];
+      const selectablePromotions = promotions.filter((promotion) => !promotionsInDraftSettings.includes(promotion));
+      const isJobSelected = jobName in selectedJobsAndPromotions.value;
+      const selectedPromotionsCount = selectedJobsAndPromotions.value[jobName]?.length ?? 0;
+
+      states[jobName] = {
+        selectablePromotions,
+        isFullyInDraftSettings: jobName in jobsConfig && selectablePromotions.length === 0,
+        isFullySelected: isJobSelected && selectedPromotionsCount === selectablePromotions.length,
+        isPartlySelected: isJobSelected && selectedPromotionsCount < selectablePromotions.length,
+      };
+    }
+
+    return states;
   });
 
   // Python only turns RequestException into {error}; any other throw must not leave the window stuck loading.
@@ -67,15 +81,29 @@ export const AddJobsModel = createModel(() => {
       : [...expandedJobs.value, jobName];
   }
 
-  // A job is in the map only while it has a ticked promotion, so "key present" means "job selected".
-  function togglePromotion(jobName, promotionName) {
-    const ticked = selectedJobsAndPromotions.value[jobName] ?? [];
-    const nowTicked = ticked.includes(promotionName)
-      ? ticked.filter((promotion) => promotion !== promotionName)
-      : [...ticked, promotionName];
+  // Selects every selectable promotion, or clears them if all are selected. A job without promotions is selected as [].
+  function toggleJob(jobName) {
+    const { selectablePromotions, isFullySelected } = jobStates.value[jobName];
+    const selectionAfterToggle = { ...selectedJobsAndPromotions.value };
 
-    const selectionAfterToggle = { ...selectedJobsAndPromotions.value, [jobName]: nowTicked };
-    if (nowTicked.length === 0) delete selectionAfterToggle[jobName];
+    if (isFullySelected) delete selectionAfterToggle[jobName];
+    else selectionAfterToggle[jobName] = selectablePromotions;
+
+    selectedJobsAndPromotions.value = selectionAfterToggle;
+  }
+
+  // Deselecting the last promotion removes the job's key, so "key present" means "job selected".
+  function togglePromotion(jobName, promotionName) {
+    const selectedPromotions = selectedJobsAndPromotions.value[jobName] ?? [];
+    const promotionsAfterToggle = selectedPromotions.includes(promotionName)
+      ? selectedPromotions.filter((promotion) => promotion !== promotionName)
+      : [...selectedPromotions, promotionName];
+
+    const selectionAfterToggle = { ...selectedJobsAndPromotions.value };
+
+    if (promotionsAfterToggle.length === 0) delete selectionAfterToggle[jobName];
+    else selectionAfterToggle[jobName] = promotionsAfterToggle;
+
     selectedJobsAndPromotions.value = selectionAfterToggle;
   }
 
@@ -87,11 +115,12 @@ export const AddJobsModel = createModel(() => {
     selectedJobsAndPromotions: computed(() => selectedJobsAndPromotions.value),
     isLoading,
     matchingJobNames,
-    summary,
+    jobStates,
     loadJobs,
     refresh,
     setSearchInputText,
     toggleExpanded,
+    toggleJob,
     togglePromotion,
     getJobsToAdd,
   };

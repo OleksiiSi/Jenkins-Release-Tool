@@ -42,11 +42,21 @@
 
 .add-job { padding: 8px 12px; border-bottom: 1px solid var(--border); }
 .add-job:last-child { border-bottom: none; }
+.add-job-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.add-job-row input,
+.add-job-promotion input { flex-shrink: 0; margin: 0; }
+.add-job.used .add-job-row,
+.add-job-promotion.used { opacity: .5; }
 .add-job-toggle {
     display: flex;
     align-items: center;
     gap: 8px;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     padding: 0;
     background: none;
     border: none;
@@ -70,4 +80,17 @@
     font-size: 13px;
     cursor: pointer;
 }
-.add-job-state { font-size: 12px; color: var(--text-dim); }
+.add-job-promotion.used { cursor: default; }
+.add-job-badge {
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-dim);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.add-job-state,
+.add-job-note { font-size: 12px; color: var(--text-dim); }
