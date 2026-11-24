@@ -15,7 +15,7 @@ function UnsupportedParametersNote({ model, jobName }) {
   const unsupportedParameters = model.allJobs.value[jobName].unsupported_parameters;
   if (unsupportedParameters.length === 0) return null;
 
-  return html`<div class="add-job-note">Not supported (Jenkins default is used): ${unsupportedParameters.join(', ')}</div>`;
+  return html`<div class="add-job-note">Unsupported parameters (Jenkins default is used): ${unsupportedParameters.join(', ')}</div>`;
 }
 
 function PromotionList({ model, jobName }) {
