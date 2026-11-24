@@ -92,13 +92,16 @@ class JobRequest:
     the UI/API layer before core/ ever sees it.
 
     :ivar job_name: Jenkins job name to trigger.
-    :ivar parameters: Every parameter this job needs, name -> value.
+    :ivar parameters: Every parameter sent to this job, name -> value.
+    :ivar unsupported_parameters: Names of the job's other parameters, never
+        sent - Jenkins uses their defaults.
     :ivar promotions: Names of the Jenkins promotion processes to run for
         this job once its build succeeds.
     """
 
     job_name: str
     parameters: dict[str, str]
+    unsupported_parameters: list[str]
     promotions: list[str]
 
 

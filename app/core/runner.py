@@ -134,9 +134,7 @@ class Runner:
                 LogLevel.INFO,
             )
 
-            success, build_number, error_detail = self._run_single_build(
-                job.job_name, job.parameters, on_build_number_resolved
-            )
+            success, build_number, error_detail = self._run_single_build(job, on_build_number_resolved)
             job_run_result.build_number = build_number
             tag = job_run_result.tag
 
@@ -182,19 +180,21 @@ class Runner:
         return job_run_result
 
     def _run_single_build(
-        self, job_name: str, params: dict[str, str], on_build_number_resolved: Callable[[int], None]
+        self, job: JobRequest, on_build_number_resolved: Callable[[int], None]
     ) -> tuple[bool, int | None, str | None]:
         build_number = None
 
         try:
-            queue_url = self.context.jenkins_client.trigger_build(job_name, params)
+            queue_url = self.context.jenkins_client.trigger_build(
+                job.job_name, job.parameters, job.unsupported_parameters
+            )
             build_number = self.context.jenkins_client.resolve_build_number(queue_url)
             on_build_number_resolved(build_number)
 
             while True:
                 time.sleep(self.context.poll_interval_seconds)
 
-                status = self.context.jenkins_client.get_build_status(job_name, build_number)
+                status = self.context.jenkins_client.get_build_status(job.job_name, build_number)
 
                 # building=False with result=None means the build is still waiting for an executor, not started.
                 if not status["building"] and status["result"] is not None:

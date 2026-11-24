@@ -56,9 +56,13 @@ class JenkinsClient(BaseClient):
             self.last_check_detail = str(exc)
             return False
 
-    def trigger_build(self, job_name: str, params: dict[str, str]) -> str:
+    def trigger_build(self, job_name: str, params: dict[str, str], unsupported_parameters: list[str]) -> str:
+        # Jenkins refuses buildWithParameters for a job without parameters and /build for any other job,
+        # even one we send nothing to because all its parameters are unsupported.
+        build_endpoint = "buildWithParameters" if params or unsupported_parameters else "build"
+
         response = requests.post(
-            f"{self.base_url}/job/{job_name}/buildWithParameters",
+            f"{self.base_url}/job/{job_name}/{build_endpoint}",
             params=params,
             auth=self._auth(),
             headers=self._crumb_headers(),

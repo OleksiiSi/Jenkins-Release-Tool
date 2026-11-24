@@ -21,10 +21,10 @@ export const AddJobsModel = createModel(() => {
   function getJobsToAdd() {
     const jobsToAdd = {};
     for (const [jobName, selectedPromotions] of Object.entries(selectedJobsAndPromotions.value)) {
-      const { parameters, promotions } = allJobs.value[jobName];
+      const jobDefinition = allJobs.value[jobName];
       jobsToAdd[jobName] = {
-        parameters,
-        promotions: promotions.filter((promotion) => selectedPromotions.includes(promotion)),
+        ...jobDefinition,
+        promotions: jobDefinition.promotions.filter((promotion) => selectedPromotions.includes(promotion)),
       };
     }
     return jobsToAdd;

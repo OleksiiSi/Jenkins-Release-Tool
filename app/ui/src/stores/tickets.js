@@ -3,7 +3,8 @@ import { computed, createModel, signal } from '@preact/signals-core';
 const TicketModel = createModel((cardUid) => {
   const ticketId = signal('');
   const isCardExpanded = signal(true);
-  // { [jobName]: { parameters: { [name]: value }, promotions: string[] } }; key order = the order jobs were checked
+  // { [jobName]: { parameters: { [name]: value }, unsupportedParameters: string[], promotions: string[] } };
+  // key order = the order jobs were checked
   const selectedJobs = signal({});
 
   function setTicketId(value) {
@@ -24,7 +25,10 @@ const TicketModel = createModel((cardUid) => {
       const parameters = Object.fromEntries(
           jobDef.parameters.map((parameter) => [parameter.name, parameter.default])
       );
-      selectedJobs.value = { ...selectedJobs.value, [jobName]: { parameters, promotions: [] } };
+      selectedJobs.value = {
+        ...selectedJobs.value,
+        [jobName]: { parameters, unsupportedParameters: jobDef.unsupported_parameters, promotions: [] },
+      };
     }
   }
 
@@ -81,10 +85,11 @@ const TicketListModel = createModel(() => {
   function buildTicketRequests() {
     return ticketList.value.map((ticket) => ({
       ticket_id: ticket.ticketId.value,
-      jobs: Object.entries(ticket.selectedJobs.value).map(([jobName, { parameters, promotions }]) => ({
+      jobs: Object.entries(ticket.selectedJobs.value).map(([jobName, job]) => ({
         job_name: jobName,
-        parameters: { ...parameters },
-        promotions: [...promotions],
+        parameters: { ...job.parameters },
+        unsupported_parameters: [...job.unsupportedParameters],
+        promotions: [...job.promotions],
       })),
     }));
   }

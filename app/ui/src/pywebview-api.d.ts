@@ -2,21 +2,17 @@
 // Mirrors api.py's `Api` class method-for-method. Editor tooling only: nothing loads or enforces it.
 // The bridge itself is accessed only through src/api.js.
 
-interface JobEntry {
-    parameters: ImportedParameterDef[];
-    promotions: string[];
-}
-
 interface Settings {
     jenkins: { base_url: string; username: string };
     notification_connectors: { teams: { webhook_url: string } };
     job_run_config: { poll_interval_minutes: number; max_retries: number };
-    jobs_config: Record<string, JobEntry>;
+    jobs_config: Record<string, JenkinsJobDefinition>;
 }
 
 interface JobRequest {
     job_name: string;
     parameters: Record<string, string>;
+    unsupported_parameters: string[];
     promotions: string[];
 }
 
