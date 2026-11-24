@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
+from typing import Literal, TypedDict
 
 
 # =============================== STATUS ENUMS ================================
@@ -58,6 +59,27 @@ class LogEntry:
     def timestamp(self) -> str:
         """`logged_at` formatted as "mm-dd-yyyy HH:MM:SS.mmm"."""
         return self.logged_at.strftime("%m-%d-%Y %H:%M:%S.%f")[:-3]
+
+
+ParameterType = Literal["string", "boolean", "dropdown"]
+
+
+# TypedDicts, not dataclasses: only the UI reads these, so they must stay plain JSON-ready dicts.
+class ParameterDefinition(TypedDict):
+    """One build parameter of a Jenkins job, as imported for the UI."""
+
+    name: str
+    type: ParameterType
+    default: str
+    dropdown_options: list[str]
+
+
+class JobDefinition(TypedDict):
+    """One Jenkins job's metadata, as imported for the UI."""
+
+    parameters: list[ParameterDefinition]
+    unsupported_parameters: list[str]
+    promotions: list[str]
 
 
 # =============================== DOMAIN MODELS ===============================

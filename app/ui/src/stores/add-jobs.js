@@ -4,27 +4,24 @@ import { settingsStore } from './settings.js';
 
 // Exported as the class, not an instance: AddJobsWindow creates one per open, so closing the window drops its state.
 export const AddJobsModel = createModel(() => {
-  const allJobNames = signal(null); // null while the list loads
+  const allJobs = signal(null); // { [job]: JenkinsJobDefinition }, null until loaded
   const listError = signal(null);
   const searchInputText = signal('');
   const expandedJobs = signal([]);
-  const jobDetails = signal({}); // { [job]: 'loading' | JenkinsJobDefinition | JenkinsError }
   const selectedJobsAndPromotions = signal({}); // { [job]: string[] }
 
   // The window disables Refresh while this is true: two calls in flight could answer out of order.
-  const isLoading = computed(
-    () => (allJobNames.value === null && listError.value === null) || Object.values(jobDetails.value).includes('loading')
-  );
+  const isLoading = computed(() => allJobs.value === null && listError.value === null);
 
-  const visibleJobNames = computed(() => {
+  const matchingJobNames = computed(() => {
     const needle = searchInputText.value.trim().toLowerCase();
-    return (allJobNames.value ?? []).filter((jobName) => jobName.toLowerCase().includes(needle));
+    return Object.keys(allJobs.value ?? {}).filter((jobName) => jobName.toLowerCase().includes(needle));
   });
 
   function getJobsToAdd() {
     const jobs = {};
     for (const [jobName, ticked] of Object.entries(selectedJobsAndPromotions.value)) {
-      const { parameters, promotions } = jobDetails.value[jobName];
+      const { parameters, promotions } = allJobs.value[jobName];
       jobs[jobName] = { parameters, promotions: promotions.filter((promotion) => ticked.includes(promotion)) };
     }
     return jobs;
@@ -42,48 +39,32 @@ export const AddJobsModel = createModel(() => {
   });
 
   // Python only turns RequestException into {error}; any other throw must not leave the window stuck loading.
-  async function loadJobList() {
+  async function loadJobs() {
     try {
-      const result = await api().list_jenkins_jobs();
+      const result = await api().list_jenkins_job_definitions();
       if (result.error) listError.value = result.error;
-      else allJobNames.value = result.jobs;
+      else allJobs.value = result.jobs;
     } catch (error) {
       listError.value = String(error);
     }
   }
 
   function refresh() {
-    allJobNames.value = null;
+    allJobs.value = null;
     listError.value = null;
     expandedJobs.value = [];
-    jobDetails.value = {};
     selectedJobsAndPromotions.value = {};
-    return loadJobList();
+    return loadJobs();
   }
 
   function setSearchInputText(text) {
     searchInputText.value = text;
   }
 
-  async function loadJobDetails(jobName) {
-    jobDetails.value = { ...jobDetails.value, [jobName]: 'loading' };
-    let result;
-    try {
-      result = await api().get_jenkins_job(jobName);
-    } catch (error) {
-      result = { error: String(error) };
-    }
-    jobDetails.value = { ...jobDetails.value, [jobName]: result };
-  }
-
-  // The first expand fetches; later ones reuse the answer (or the fetch still in flight).
   function toggleExpanded(jobName) {
-    if (expandedJobs.value.includes(jobName)) {
-      expandedJobs.value = expandedJobs.value.filter((name) => name !== jobName);
-      return;
-    }
-    expandedJobs.value = [...expandedJobs.value, jobName];
-    if (!(jobName in jobDetails.value)) loadJobDetails(jobName);
+    expandedJobs.value = expandedJobs.value.includes(jobName)
+      ? expandedJobs.value.filter((name) => name !== jobName)
+      : [...expandedJobs.value, jobName];
   }
 
   // A job is in the map only while it has a ticked promotion, so "key present" means "job selected".
@@ -99,16 +80,15 @@ export const AddJobsModel = createModel(() => {
   }
 
   return {
-    allJobNames: computed(() => allJobNames.value),
+    allJobs: computed(() => allJobs.value),
     listError: computed(() => listError.value),
     searchInputText: computed(() => searchInputText.value),
     expandedJobs: computed(() => expandedJobs.value),
-    jobDetails: computed(() => jobDetails.value),
     selectedJobsAndPromotions: computed(() => selectedJobsAndPromotions.value),
     isLoading,
-    visibleJobNames,
+    matchingJobNames,
     summary,
-    loadJobList,
+    loadJobs,
     refresh,
     setSearchInputText,
     toggleExpanded,

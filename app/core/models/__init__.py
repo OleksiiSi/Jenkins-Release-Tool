@@ -1,9 +1,12 @@
 from core.models.types import (
     BuildStatus,
+    JobDefinition,
     JobRequest,
     JobRunResult,
     LogEntry,
     LogLevel,
+    ParameterDefinition,
+    ParameterType,
     PromotionResult,
     PromotionStatus,
     SettingsStatus,
@@ -13,10 +16,13 @@ from core.models.types import (
 
 __all__ = [
     "BuildStatus",
+    "JobDefinition",
     "JobRequest",
     "JobRunResult",
     "LogEntry",
     "LogLevel",
+    "ParameterDefinition",
+    "ParameterType",
     "PromotionResult",
     "PromotionStatus",
     "SettingsStatus",

@@ -7,13 +7,11 @@ import { settingsStore } from '../../stores/settings.js';
 import { pluralize } from '../../utils.js';
 
 function PromotionList({ model, jobName }) {
-  const details = model.jobDetails.value[jobName];
-  if (details === 'loading') return html`<div class="add-job-state">Loading…</div>`;
-  if (details.error) return html`<div class="add-job-state error">${details.error}</div>`;
-  if (details.promotions.length === 0) return html`<div class="add-job-state">No promotions</div>`;
+  const { promotions } = model.allJobs.value[jobName];
+  if (promotions.length === 0) return html`<div class="add-job-state">No promotions</div>`;
 
   const ticked = model.selectedJobsAndPromotions.value[jobName] ?? [];
-  return details.promotions.map((promotionName) => html`
+  return promotions.map((promotionName) => html`
     <label class="add-job-promotion" key=${promotionName}>
       <input type="checkbox" checked=${ticked.includes(promotionName)}
              onChange=${() => model.togglePromotion(jobName, promotionName)} />
@@ -39,11 +37,11 @@ function JobRow({ model, jobName }) {
 
 function JobList({ model }) {
   if (model.listError.value) return html`<div class="add-jobs-state error">${model.listError.value}</div>`;
-  if (model.allJobNames.value === null) return html`<div class="add-jobs-state">Loading jobs…</div>`;
+  if (model.allJobs.value === null) return html`<div class="add-jobs-state">Loading jobs…</div>`;
 
-  const visibleJobNames = model.visibleJobNames.value;
-  if (visibleJobNames.length === 0) return html`<div class="add-jobs-state">No jobs match.</div>`;
-  return visibleJobNames.map((jobName) => html`<${JobRow} key=${jobName} model=${model} jobName=${jobName} />`);
+  const matchingJobNames = model.matchingJobNames.value;
+  if (matchingJobNames.length === 0) return html`<div class="add-jobs-state">No jobs match.</div>`;
+  return matchingJobNames.map((jobName) => html`<${JobRow} key=${jobName} model=${model} jobName=${jobName} />`);
 }
 
 export function AddJobsWindow({ onClose }) {
@@ -51,7 +49,7 @@ export function AddJobsWindow({ onClose }) {
   const { promotionsCount, newJobsCount, existingJobsCount } = model.summary.value;
 
   useEffect(() => {
-    model.loadJobList();
+    model.loadJobs();
   }, [model]);
 
   function onAddSelectedClicked() {

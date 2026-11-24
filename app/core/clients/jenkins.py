@@ -4,6 +4,15 @@ from typing import Any
 import requests
 
 from core.clients.base import BaseClient
+from core.models import JobDefinition, ParameterDefinition, ParameterType
+
+# Any other Jenkins type is unsupported.
+_PARAMETER_TYPE_MAP: dict[str, ParameterType] = {
+    "BooleanParameterDefinition": "boolean",
+    "ChoiceParameterDefinition": "dropdown",
+    "StringParameterDefinition": "string",
+    "TextParameterDefinition": "string",
+}
 
 
 class JenkinsClient(BaseClient):
@@ -115,32 +124,29 @@ class JenkinsClient(BaseClient):
 
         return {"building": False, "result": None}
 
-    def list_job_names(self) -> list[str]:
+    def list_job_definitions(self) -> dict[str, JobDefinition]:
         response = requests.get(
             f"{self.base_url}/api/json",
-            params={"tree": "jobs[name]"},
-            auth=self._auth(),
-            timeout=15,
-        )
-        response.raise_for_status()
-
-        return [job["name"] for job in response.json().get("jobs", [])]
-
-    def get_job_definition(self, job_name: str) -> dict:
-        response = requests.get(
-            f"{self.base_url}/job/{job_name}/api/json",
             params={
-                "tree": "property[parameterDefinitions[name,type,defaultParameterValue[name,value],choices]]"
+                "tree": "jobs[name,"
+                "property[parameterDefinitions[name,type,defaultParameterValue[name,value],choices]],"
+                "actions[processes[name]]]"
             },
             auth=self._auth(),
             timeout=15,
         )
         response.raise_for_status()
 
+        return {
+            raw_job["name"]: self._parse_job_definition(raw_job)
+            for raw_job in response.json().get("jobs", [])
+        }
+
+    def _parse_job_definition(self, raw_job: dict[str, Any]) -> JobDefinition:
         parameters = []
         unsupported_parameters = []
 
-        for job_property in response.json().get("property", []):
+        for job_property in raw_job.get("property", []):
             for raw_parameter_definition in job_property.get("parameterDefinitions", []):
                 parameter = self._parse_parameter_definition(raw_parameter_definition)
 
@@ -149,26 +155,18 @@ class JenkinsClient(BaseClient):
                 else:
                     parameters.append(parameter)
 
-        return {
-            "parameters": parameters,
-            "unsupported_parameters": unsupported_parameters,
-            "promotions": self._list_job_promotion_names(job_name),
-        }
+        # Only the Promoted Builds action has processes; a job without promotions has no such action.
+        promotions = [
+            process["name"]
+            for action in raw_job.get("actions", [])
+            for process in action.get("processes", [])
+        ]
 
-    def _list_job_promotion_names(self, job_name: str) -> list[str]:
-        response = requests.get(
-            f"{self.base_url}/job/{job_name}/promotion/api/json",
-            params={"tree": "processes[name]"},
-            auth=self._auth(),
-            timeout=15,
+        return JobDefinition(
+            parameters=parameters,
+            unsupported_parameters=unsupported_parameters,
+            promotions=promotions,
         )
-
-        if response.status_code == 404:
-            return []
-
-        response.raise_for_status()
-
-        return [promotion["name"] for promotion in response.json().get("processes", [])]
 
     def _get_latest_promotion(self, job_name: str, build_number: int, promotion_name: str) -> dict | None:
         response = requests.get(
@@ -188,26 +186,18 @@ class JenkinsClient(BaseClient):
         return None
 
     @staticmethod
-    def _parse_parameter_definition(raw_definition: dict[str, Any]) -> dict | None:
+    def _parse_parameter_definition(raw_definition: dict[str, Any]) -> ParameterDefinition | None:
+        parameter_type = _PARAMETER_TYPE_MAP.get(raw_definition.get("type", ""))
+        if parameter_type is None:
+            return None
+
         default_value = (raw_definition.get("defaultParameterValue") or {}).get("value") or ""
-        parameter_type = None
-        dropdown_options = []
+        if parameter_type == "boolean":
+            default_value = "true" if default_value else "false"
 
-        match raw_definition.get("type"):
-            case "BooleanParameterDefinition":
-                parameter_type = "boolean"
-                default_value = "true" if default_value else "false"
-            case "ChoiceParameterDefinition":
-                parameter_type = "dropdown"
-                dropdown_options = raw_definition.get("choices", [])
-            case "StringParameterDefinition" | "TextParameterDefinition":
-                parameter_type = "string"
-            case _:
-                return None
-
-        return {
-            "name": raw_definition["name"],
-            "type": parameter_type,
-            "default": str(default_value),
-            "dropdown_options": dropdown_options,
-        }
+        return ParameterDefinition(
+            name=raw_definition["name"],
+            type=parameter_type,
+            default=str(default_value),
+            dropdown_options=raw_definition.get("choices", []),
+        )

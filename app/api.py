@@ -74,15 +74,9 @@ class Api:
     def is_runner_finished(self) -> bool:
         return not self._runner.is_in_progress
 
-    def list_jenkins_jobs(self) -> dict:
+    def list_jenkins_job_definitions(self) -> dict:
         try:
-            return {"jobs": self._jenkins_client.list_job_names()}
-        except requests.RequestException as exc:
-            return {"error": f"Jenkins request failed: {exc}"}
-
-    def get_jenkins_job(self, job_name: str) -> dict:
-        try:
-            return self._jenkins_client.get_job_definition(job_name)
+            return {"jobs": self._jenkins_client.list_job_definitions()}
         except requests.RequestException as exc:
             return {"error": f"Jenkins request failed: {exc}"}
 

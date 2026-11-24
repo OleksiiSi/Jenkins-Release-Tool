@@ -38,8 +38,7 @@
     border-radius: 6px;
 }
 .add-jobs-state { padding: 12px; font-size: 12px; color: var(--text-dim); }
-.add-jobs-state.error,
-.add-job-state.error { color: var(--fail); }
+.add-jobs-state.error { color: var(--fail); }
 
 .add-job { padding: 8px 12px; border-bottom: 1px solid var(--border); }
 .add-job:last-child { border-bottom: none; }
