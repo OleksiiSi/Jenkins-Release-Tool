@@ -10,6 +10,13 @@ const SettingsModel = createModel(() => {
   // null = no token change in progress (a saved token shows as a mask); a string = the user is typing a token
   const tokenDraft = signal(null);
 
+  // Python imports with the saved URL/username, so jobs can't be added from a draft that points elsewhere.
+  const hasUnsavedJenkinsChange = computed(() => {
+    const { base_url, username } = savedSettings.value.jenkins;
+    const draftJenkins = draftSettings.value.jenkins;
+    return draftJenkins.base_url.trim() !== base_url || draftJenkins.username.trim() !== username;
+  });
+
   const REQUIRED_FIELDS = [
     {
       field: 'base_url',
@@ -67,6 +74,17 @@ const SettingsModel = createModel(() => {
     });
   }
 
+  // A new job is taken whole; an existing job keeps its stored parameters and gets the union of promotions.
+  function addJobsToDraft(jobsToAdd) {
+    updateDraftSettings((settingsToChange) => {
+      for (const [jobName, job] of Object.entries(jobsToAdd)) {
+        const existingJob = settingsToChange.jobs_config[jobName];
+        if (existingJob) existingJob.promotions = [...new Set([...existingJob.promotions, ...job.promotions])];
+        else settingsToChange.jobs_config[jobName] = structuredClone(job);
+      }
+    });
+  }
+
   function validateDraftSettings() {
     return REQUIRED_FIELDS
       .filter(({ read }) => String(read(draftSettings.value)).trim() === '')
@@ -119,8 +137,10 @@ const SettingsModel = createModel(() => {
     draftSettings: computed(() => draftSettings.value),
     isTokenSaved: computed(() => isTokenSaved.value),
     tokenDraft: computed(() => tokenDraft.value),
+    hasUnsavedJenkinsChange,
     load,
     updateDraftSettings,
+    addJobsToDraft,
     deleteDraftJob,
     deleteDraftPromotion,
     validateDraftSettings,

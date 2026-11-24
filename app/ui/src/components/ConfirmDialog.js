@@ -1,6 +1,7 @@
 import { html } from 'htm/preact';
 import { useEffect } from 'preact/hooks';
 import { confirmStore } from '../stores/confirm.js';
+import { Modal } from './Modal.js';
 
 export function ConfirmDialog() {
   const request = confirmStore.request.value;
@@ -14,16 +15,14 @@ export function ConfirmDialog() {
   const { title, message, confirmLabel, isDestructive } = request;
 
   return html`
-    <div class="modal-overlay">
-      <div class="modal-box">
-        <h4>${title}</h4>
-        ${message ? html`<p>${message}</p>` : null}
-        <div class="modal-actions">
-          <button class="modal-btn-cancel" onClick=${() => confirmStore.answer(false)}>Cancel</button>
-          <button class=${isDestructive ? 'modal-btn-confirm' : 'modal-btn-confirm primary'}
-                  onClick=${() => confirmStore.answer(true)}>${confirmLabel}</button>
-        </div>
+    <${Modal} className="confirm-dialog">
+      <h4>${title}</h4>
+      ${message ? html`<p>${message}</p>` : null}
+      <div class="modal-actions">
+        <button class="modal-btn-cancel" onClick=${() => confirmStore.answer(false)}>Cancel</button>
+        <button class=${isDestructive ? 'modal-btn-confirm' : 'modal-btn-confirm primary'}
+                onClick=${() => confirmStore.answer(true)}>${confirmLabel}</button>
       </div>
-    </div>
+    <//>
   `;
 }

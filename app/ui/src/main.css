@@ -12,4 +12,6 @@
 @import "./pages/settings/TokenField.css";
 @import "./pages/settings/JobsTable.css";
 @import "./pages/help/HelpPage.css";
+@import "./components/Modal.css";
 @import "./components/ConfirmDialog.css";
+@import "./pages/settings/AddJobsWindow.css";

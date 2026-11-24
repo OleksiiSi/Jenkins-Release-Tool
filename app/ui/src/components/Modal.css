@@ -1,0 +1,27 @@
+.modal-overlay {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+.modal-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+}
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.modal-btn-cancel {
+    background: none; border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 7px 14px; font-size: 12px; cursor: pointer;
+}
+.modal-btn-confirm {
+    background: var(--fail); border: none; color: white;
+    border-radius: 6px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.modal-btn-confirm.primary { background: var(--accent); }
+.modal-btn-cancel:disabled,
+.modal-btn-confirm:disabled { opacity: .45; cursor: not-allowed; }

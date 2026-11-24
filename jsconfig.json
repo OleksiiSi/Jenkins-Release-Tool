@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "preact": ["./app/ui/libs/preact/preact.module.js"],
+      "preact/hooks": ["./app/ui/libs/preact/hooks.module.js"],
+      "htm": ["./app/ui/libs/htm/htm.module.js"],
+      "htm/preact": ["./app/ui/libs/htm/preact.module.js"],
+      "@preact/signals": ["./app/ui/libs/signals/signals.module.js"],
+      "@preact/signals-core": ["./app/ui/libs/signals-core/signals-core.module.js"]
+    }
+  },
+  "include": ["app/ui/src", "app/ui/libs"]
+}

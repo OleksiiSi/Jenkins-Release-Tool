@@ -1,0 +1,74 @@
+.add-jobs-window {
+    width: 620px;
+    max-width: calc(100vw - 40px);
+    /* Fixed height, so the window doesn't jump while the list loads or a row expands. */
+    height: min(560px, calc(100vh - 40px));
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+.add-jobs-head,
+.add-jobs-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+}
+.add-jobs-head { border-bottom: 1px solid var(--border); }
+.add-jobs-head h4 { margin: 0; font-size: 15px; }
+.add-jobs-foot { border-top: 1px solid var(--border); }
+.add-jobs-summary { font-size: 12px; color: var(--text-dim); }
+
+.add-jobs-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px;
+}
+.add-jobs-refresh { flex-shrink: 0; }
+.add-jobs-hint { margin: 8px 0 0; font-size: 11px; color: var(--text-dim); }
+.add-jobs-list {
+    flex: 1;
+    min-height: 0;
+    margin-top: 10px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+.add-jobs-state { padding: 12px; font-size: 12px; color: var(--text-dim); }
+.add-jobs-state.error,
+.add-job-state.error { color: var(--fail); }
+
+.add-job { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.add-job:last-child { border-bottom: none; }
+.add-job-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+.add-job-chevron { width: 12px; color: var(--text-dim); }
+.add-job-kids {
+    margin: 6px 0 2px 5px;
+    padding-left: 14px;
+    border-left: 1px solid var(--border);
+}
+.add-job-promotion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 5px 0;
+    font-size: 13px;
+    cursor: pointer;
+}
+.add-job-state { font-size: 12px; color: var(--text-dim); }

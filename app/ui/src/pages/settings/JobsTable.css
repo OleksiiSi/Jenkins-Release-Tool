@@ -1,3 +1,12 @@
+.jobs-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.jobs-toolbar .section-hint { margin: 0; }
+.jobs-toolbar .list-add-btn { flex-shrink: 0; margin: 0; }
 .jobs-table-frame {
     border: 1px solid var(--border);
     border-radius: var(--radius);

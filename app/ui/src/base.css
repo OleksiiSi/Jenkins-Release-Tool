@@ -70,7 +70,8 @@ body {
     cursor: pointer;
     margin-top: 4px;
 }
-.list-add-btn:hover { color: var(--text); border-color: var(--accent-dim); }
+.list-add-btn:hover:not(:disabled) { color: var(--text); border-color: var(--accent-dim); }
+.list-add-btn:disabled { opacity: .45; cursor: not-allowed; }
 
 .jobs-empty { padding: 10px 14px; font-size: 12px; color: var(--text-dim); }
 .jobs-empty a { color: var(--accent); }

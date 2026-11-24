@@ -1,6 +1,8 @@
 import { html } from 'htm/preact';
+import { useSignal } from '@preact/signals';
 import { confirmStore } from '../../stores/confirm.js';
 import { settingsStore } from '../../stores/settings.js';
+import { AddJobsWindow } from './AddJobsWindow.js';
 
 function ParameterChip({ parameter }) {
   const details = [parameter.default ? `default: ${parameter.default}` : 'no default'];
@@ -50,13 +52,23 @@ function JobsTableRow({ jobName, job }) {
 }
 
 export function JobsTable() {
+  // Local: the overlay covers the header bar, so no tab switch can unmount the page while the window is open.
+  const isAddWindowOpen = useSignal(false);
   const jobs = settingsStore.draftSettings.value.jobs_config;
   const jobNames = Object.keys(jobs);
+  const isAddBlocked = settingsStore.hasUnsavedJenkinsChange.value;
 
   return html`
     <div class="settings-section">
       <h3>Jobs (${jobNames.length})</h3>
-      <p class="section-hint">Jobs, their parameters and their promotions, imported from Jenkins.</p>
+      <div class="jobs-toolbar">
+        <p class="section-hint">Jobs, their parameters and their promotions, imported from Jenkins.</p>
+        <button class="list-add-btn" type="button" 
+                disabled=${isAddBlocked}
+                title=${isAddBlocked ? 'Save the new Jenkins URL/username first' : ''}
+                onClick=${() => { isAddWindowOpen.value = true; }}>+ Add job or promotion</button>
+      </div>
+      ${isAddWindowOpen.value ? html`<${AddJobsWindow} onClose=${() => { isAddWindowOpen.value = false; }} />` : null}
       <div class="jobs-table-frame">
         <table class="jobs-table">
           <colgroup>
