@@ -32,6 +32,9 @@
     font-size: 12px;
     line-height: 1.7;
     overflow-y: auto;
+    /* pywebview turns selection off for the whole page. */
+    user-select: text;
+    cursor: text;
 }
 .log-line { white-space: pre-wrap; }
 .log-line .ts { color: var(--text-dim); }
