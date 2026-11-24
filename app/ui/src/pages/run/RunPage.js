@@ -33,10 +33,11 @@ export function RunPage() {
           <button class="add-ticket-btn" onClick=${() => ticketsStore.addTicket()}>+ Add ticket</button>
         </div>
 
-        <${MessageBanner} messageType="error" message=${isTokenMissing.value ? "Can't start — Jenkins API token is not set." : null}>
+        <${MessageBanner} messageType="error" isVisible=${isTokenMissing.value} message="Can't start — Jenkins API token is not set.">
           <a href="#" onClick=${onOpenSettingsClicked}>Open settings →</a>
         <//>
-        <${MessageBanner} messageType="error" message=${errors.value.length ? "Can't start — there are errors:" : null} errors=${errors.value} />
+        <${MessageBanner} messageType="error" isVisible=${errors.value.length > 0}
+                          message="Can't start — there are errors:" errors=${errors.value} />
 
         <div class="tickets-list">
           ${tickets.map((ticket, index) => html`<${TicketCard} key=${ticket.cardUid} ticket=${ticket} index=${index} jobsConfig=${jobsConfig} />`)}

@@ -3,6 +3,7 @@ import { api } from '../api.js'; // the one component allowed to call Python: ex
 import { screenStore } from '../stores/screen.js';
 import { confirmStore } from '../stores/confirm.js';
 import { connectionStore } from '../stores/connection.js';
+import { settingsStore } from '../stores/settings.js';
 
 function statusDotClasses(isConnected) {
   if (isConnected === null) return 'status-dot';
@@ -34,7 +35,11 @@ export function HeaderBar() {
       </div>
       <div class="header-bar-tabs">
         <button class=${tabButtonClasses('log')} onClick=${() => screenStore.switchToPage('log')}>📜 Log</button>
-        <button class=${tabButtonClasses('settings')} onClick=${() => screenStore.switchToPage('settings')}>⚙ Settings</button>
+        <button class=${tabButtonClasses('settings')} onClick=${() => screenStore.switchToPage('settings')}>
+          ⚙ Settings${settingsStore.hasUnsavedChanges.value
+            ? html`<span class="unsaved-dot" role="img" aria-label="Unsaved changes" title="Unsaved changes"></span>`
+            : null}
+        </button>
         <button class=${tabButtonClasses('help')} onClick=${() => screenStore.switchToPage('help')}>? Help</button>
         <span class="header-bar-sep"></span>
         <button class="tab-btn danger" onClick=${onExitClicked}>⏻ Exit</button>

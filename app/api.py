@@ -109,7 +109,21 @@ class Api:
         secrets.set_token(token)
         self._apply_settings()
 
-        return {"status": SettingsStatus.OK, **self.get_token_status()}
+        # Without the cache: it would call a token accepted that has been revoked since.
+        is_token_accepted = self._jenkins_client.check_connection(use_cache=False)
+        tags = "[System][Settings][Save Token]"
+        checked_url = self._jenkins_client.base_url  # the saved one, which the form may not show any more
+
+        if is_token_accepted:
+            self._log_buffer.append(f"{tags} Token saved. Jenkins accepted it (checked {checked_url})", LogLevel.SUCCESS)
+        else:
+            self._log_buffer.append(
+                f"{tags} Token saved, but the check with Jenkins failed (checked {checked_url}): "
+                f"{self._jenkins_client.last_check_detail}",
+                LogLevel.FAILURE,
+            )
+
+        return {"status": SettingsStatus.OK, "is_token_accepted": is_token_accepted, **self.get_token_status()}
 
     def get_token_status(self) -> dict:
         return {"saved": secrets.has_token()}

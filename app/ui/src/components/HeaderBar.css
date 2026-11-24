@@ -41,6 +41,14 @@
 }
 .tab-btn:hover { color: var(--text); border-color: var(--accent-dim); }
 .tab-btn.active { color: white; border-color: var(--accent); background: var(--accent-dim); }
+.unsaved-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: var(--warn);
+}
 .header-bar-sep { width: 1px; height: 18px; background: var(--border); margin: 0 10px; }
 .tab-btn.danger { color: var(--fail); border-color: var(--fail); }
 .tab-btn.danger:hover { color: white; background: var(--fail); }

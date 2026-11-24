@@ -70,7 +70,8 @@ interface PywebviewApi {
     get_settings(): Promise<Settings>;
     save_settings(data: Settings): Promise<SettingsResult>;
     reset_settings(): Promise<SettingsResult>;
-    save_token(token: string): Promise<SettingsResult & TokenStatus>;
+    // is_token_accepted is missing when locked
+    save_token(token: string): Promise<SettingsResult & TokenStatus & { is_token_accepted?: boolean }>;
     get_token_status(): Promise<TokenStatus>;
     get_connection_status(): Promise<ConnectionStatus>;
     exit_app(): Promise<void>;

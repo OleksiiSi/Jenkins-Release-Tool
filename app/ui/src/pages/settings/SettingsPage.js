@@ -1,5 +1,6 @@
 import { html } from 'htm/preact';
 import { useSignal } from '@preact/signals';
+import { useLayoutEffect } from 'preact/hooks';
 import { MessageBanner } from '../../components/MessageBanner.js';
 import { TabView } from '../../components/TabView.js';
 import { confirmStore } from '../../stores/confirm.js';
@@ -26,25 +27,30 @@ function FormInput({ id, label, value, isInvalid, onInput, type = 'text', min, p
 }
 
 export function SettingsPage() {
-  const bannerMessage = useSignal(null);
-  const bannerErrors = useSignal([]);
-  const bannerMessageType = useSignal(null);
+  // Outcome of the last Save, Reset or Save token: { messageType, message, errors? }, null = none
+  const resultBanner = useSignal(null);
   const invalidFields = useSignal([]);
   const draftSettings = settingsStore.draftSettings.value;
   const isLocked = runStore.isRunInProgress.value;
+  const hasUnsavedChanges = settingsStore.hasUnsavedChanges.value;
 
-  function showBanner(message, messageType = null, errors = []) {
-    bannerMessage.value = message;
-    bannerErrors.value = errors;
-    bannerMessageType.value = messageType;
-  }
+  // "Settings saved successfully!" is out of date as soon as something changes.
+  useLayoutEffect(() => {
+    if (hasUnsavedChanges && resultBanner.value?.messageType === 'success') resultBanner.value = null;
+  }, [hasUnsavedChanges]);
 
   async function onSaveClicked() {
-    showBanner(null);
+    resultBanner.value = null;
     const errors = settingsStore.validateDraftSettings();
     invalidFields.value = errors.map((error) => error.field);
+
     if (errors.length > 0) {
-      showBanner(FIX_BEFORE_SAVING_MESSAGE, 'error', errors.map((error) => error.message));
+      resultBanner.value = {
+        messageType: 'error',
+        message: FIX_BEFORE_SAVING_MESSAGE,
+        errors: errors.map((error) => error.message),
+      };
+
       return;
     }
 
@@ -59,12 +65,12 @@ export function SettingsPage() {
       if (!confirmed) return;
     }
 
-    if (await settingsStore.saveSettings() === 'locked') showBanner(SETTINGS_LOCKED_MESSAGE, 'error');
-    else showBanner('Settings saved successfully!', 'success');
+    resultBanner.value = await settingsStore.saveSettings() === 'locked'
+      ? { messageType: 'error', message: SETTINGS_LOCKED_MESSAGE }
+      : { messageType: 'success', message: 'Settings saved successfully!' };
   }
 
   async function onResetClicked() {
-    showBanner(null);
     const confirmed = await confirmStore.ask({
       title: 'Reset settings?',
       message: 'This will restore the job list, the Jenkins URL, and other settings to their default values. '
@@ -73,13 +79,18 @@ export function SettingsPage() {
     });
     if (!confirmed) return;
 
-    if (await settingsStore.resetSettings() === 'locked') showBanner(SETTINGS_LOCKED_MESSAGE, 'error');
+    const isResetRefused = await settingsStore.resetSettings() === 'locked';
+    resultBanner.value = isResetRefused ? { messageType: 'error', message: SETTINGS_LOCKED_MESSAGE } : null;
+    if (!isResetRefused) invalidFields.value = [];
   }
 
   return html`
     <${TabView}>
-      ${isLocked ? html`<div class="lock-banner">Locked while builds or promotions are running.</div>` : null}
-      <${MessageBanner} message=${bannerMessage.value} errors=${bannerErrors.value} messageType=${bannerMessageType.value} />
+      <${MessageBanner} messageType="warning" isVisible=${isLocked}
+                        message="Locked while builds or promotions are running." />
+      <${MessageBanner} messageType="warning" isVisible=${hasUnsavedChanges && !isLocked}
+                        message="● You have unsaved changes. Press Save to apply them." />
+      <${MessageBanner} isVisible=${resultBanner.value !== null} ...${resultBanner.value} />
 
       <div class="settings-view-inner-scroll" inert=${isLocked}>
         <div class="settings-inner">
@@ -97,7 +108,7 @@ export function SettingsPage() {
                           onInput=${(event) => settingsStore.updateDraftSettings((draftSettingsCopy) => {
                             draftSettingsCopy.jenkins.username = event.target.value;
                           })} />
-            <${TokenField} onError=${(message) => showBanner(message, 'error')} />
+            <${TokenField} resultBanner=${resultBanner} />
           </div>
 
           <div class="settings-section">
@@ -133,7 +144,7 @@ export function SettingsPage() {
 
       <div class="settings-footer" inert=${isLocked}>
         <button class="btn-reset" onClick=${onResetClicked}>Reset to defaults</button>
-        <button class="btn-save" onClick=${onSaveClicked}>Save</button>
+        <button class="btn-save" disabled=${!hasUnsavedChanges} onClick=${onSaveClicked}>Save</button>
       </div>
     <//>
   `;

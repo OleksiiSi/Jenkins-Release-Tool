@@ -17,6 +17,13 @@ const SettingsModel = createModel(() => {
     return draftJenkins.base_url.trim() !== base_url || draftJenkins.username.trim() !== username;
   });
 
+  // For comparing settings: spaces around a value and a number typed as text are not changes.
+  function settingsToString(settings) {
+    return JSON.stringify(settings, (_key, value) => (typeof value === 'object' ? value : String(value).trim()));
+  }
+
+  const hasUnsavedChanges = computed(() => settingsToString(draftSettings.value) !== settingsToString(savedSettings.value));
+
   const REQUIRED_FIELDS = [
     {
       field: 'base_url',
@@ -123,13 +130,17 @@ const SettingsModel = createModel(() => {
     tokenDraft.value = value;
   }
 
+  // 'locked' (nothing saved), 'checkedWithOldUrl', 'accepted' or 'refused' (by Jenkins)
   async function saveToken() {
-    const result = await api().save_token(tokenDraft.value);
-    if (result.status === 'ok') {
-      isTokenSaved.value = result.saved;
-      tokenDraft.value = null;
-    }
-    return result.status;
+    const result = await api().save_token(tokenDraft.value.trim());
+    if (result.status === 'locked') return 'locked';
+
+    isTokenSaved.value = result.saved;
+    tokenDraft.value = null;
+    connectionStore.refresh().catch(console.error);
+
+    if (hasUnsavedJenkinsChange.value) return 'checkedWithOldUrl';
+    return result.is_token_accepted ? 'accepted' : 'refused';
   }
 
   return {
@@ -138,6 +149,7 @@ const SettingsModel = createModel(() => {
     isTokenSaved: computed(() => isTokenSaved.value),
     tokenDraft: computed(() => tokenDraft.value),
     hasUnsavedJenkinsChange,
+    hasUnsavedChanges,
     load,
     updateDraftSettings,
     addJobsToDraft,

@@ -17,12 +17,13 @@ class BaseClient(ABC):
     def _test_connection(self) -> bool:
         pass
 
-    def check_connection(self) -> bool:
+    def check_connection(self, use_cache: bool = True) -> bool:
         fingerprint = self._current_value
         cache_entry = cache_manager.get_cache_entry(self._CACHE_KEY)
 
         if (
-            cache_entry
+            use_cache
+            and cache_entry
             and cache_manager.matches_cached_value(cache_entry, fingerprint)
             and cache_entry.get("is_valid", False)
         ):

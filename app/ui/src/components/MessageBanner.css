@@ -10,10 +10,17 @@
     border-color: var(--fail);
     color: #ffb3b8;
 }
+.message-banner.warning {
+    background: rgba(217,164,65,.12);
+    border-color: var(--warn);
+    color: #f0cf8a;
+}
 .message-banner.success {
     background: rgba(76,175,125,.12);
     border-color: var(--ok);
     color: #a6e3c1;
 }
+/* Without this, the first banner of a tab view touches its back bar. */
+.tab-back-bar + .message-banner { margin-top: 12px; }
 .message-banner ul { margin: 4px 0 0; padding-left: 18px; }
 .message-banner a { color: inherit; text-decoration: underline; }
