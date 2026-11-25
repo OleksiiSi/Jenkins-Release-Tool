@@ -1,0 +1,50 @@
+.grid-frame {
+    width: fit-content;
+    max-width: 100%;
+    /* Starts with about 5 rows; the user can drag it from 1 row up to all of them. */
+    height: 240px;
+    min-height: 102px;
+    max-height: max-content;
+    resize: vertical;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+.grid-frame::-webkit-scrollbar { height: 8px; }
+/* Without these the corner with the drag handle is white. */
+.grid-frame::-webkit-scrollbar-corner { background: var(--panel); }
+.grid-frame::-webkit-resizer {
+    background: linear-gradient(135deg, transparent 50%, var(--text-dim) 50%);
+}
+.grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+}
+.grid th,
+.grid td {
+    min-width: 80px;
+    padding: 7px 10px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    white-space: nowrap;
+}
+.grid th { font-weight: 600; }
+.grid tr > :last-child { border-right: none; }
+.grid tbody tr:last-child > * { border-bottom: none; }
+
+/* The header and the first column stay in place, so their backgrounds must not be transparent. */
+.grid thead { position: sticky; top: 0; z-index: 2; }
+.grid thead th { background: var(--panel-alt); }
+.grid th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 150px;
+    border-right-width: 2px;
+    text-align: left;
+}
+.grid tbody th { background: var(--panel); }
+
+.grid .grid-not-available { color: var(--text-dim); }

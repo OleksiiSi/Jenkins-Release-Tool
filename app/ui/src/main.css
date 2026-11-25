@@ -2,6 +2,7 @@
 @import "./base.css";
 @import "./commonComponents/HeaderBar.css";
 @import "./commonComponents/Page.css";
+@import "./commonComponents/Grid.css";
 @import "./pages/run/RunPage.css";
 @import "./pages/run/components/TicketCard.css";
 @import "./pages/run/components/TicketSection.css";

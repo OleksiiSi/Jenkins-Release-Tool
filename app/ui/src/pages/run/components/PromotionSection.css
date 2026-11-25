@@ -1,54 +1,7 @@
-.promotion-grid-frame {
-    width: fit-content;
-    max-width: 100%;
-    /* Starts with about 5 jobs; the user can drag it from 1 job up to all of them. */
-    height: 240px;
-    min-height: 102px;
-    max-height: max-content;
-    resize: vertical;
-    overflow: auto;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-}
-.promotion-grid-frame::-webkit-scrollbar { height: 8px; }
-/* Without these the corner with the drag handle is white. */
-.promotion-grid-frame::-webkit-scrollbar-corner { background: var(--panel); }
-.promotion-grid-frame::-webkit-resizer {
-    background: linear-gradient(135deg, transparent 50%, var(--text-dim) 50%);
-}
-.promotion-grid {
-    border-collapse: separate;
-    border-spacing: 0;
-    font-size: 13px;
-}
-.promotion-grid th,
-.promotion-grid td {
-    min-width: 80px;
-    padding: 7px 10px;
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    text-align: center;
-    white-space: nowrap;
-}
-.promotion-grid th { font-weight: 600; }
-.promotion-grid tr > :last-child { border-right: none; }
-.promotion-grid tbody tr:last-child > * { border-bottom: none; }
+/* The row stays in place with the grid's header, so its background must not be transparent. */
+.grid .promotion-all-jobs > * { background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
 
-/* The header, the (all) row and the Job column stay in place, so their backgrounds must not be transparent. */
-.promotion-grid thead { position: sticky; top: 0; z-index: 2; }
-.promotion-grid thead th { background: var(--panel-alt); }
-.promotion-grid .promotion-all-jobs > * { background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
-.promotion-grid th:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    min-width: 150px;
-    border-right-width: 2px;
-    text-align: left;
-}
-.promotion-grid tbody th { background: var(--panel); }
-
-.promotion-grid input[type="checkbox"] {
+.promotion-checkbox {
     width: 15px;
     height: 15px;
     margin: 0;
@@ -56,4 +9,3 @@
     accent-color: var(--accent);
     cursor: pointer;
 }
-.promotion-grid .promotion-not-available { color: var(--text-dim); }

@@ -1,4 +1,5 @@
 import { html } from 'htm/preact';
+import { Grid } from '../../../commonComponents/Grid.js';
 import { TicketSection } from './TicketSection.js';
 
 function PromotionRow({ ticket, jobName, availablePromotions, columnPromotions }) {
@@ -10,12 +11,12 @@ function PromotionRow({ ticket, jobName, availablePromotions, columnPromotions }
       ${columnPromotions.map((promotion) => availablePromotions.includes(promotion)
         ? html`
           <td>
-            <input type="checkbox" aria-label=${`${jobName}: ${promotion}`}
+            <input type="checkbox" class="promotion-checkbox" aria-label=${`${jobName}: ${promotion}`}
                    checked=${selectedPromotions.includes(promotion)}
                    onChange=${() => ticket.togglePromotionSelection(jobName, promotion)} />
           </td>
         `
-        : html`<td class="promotion-not-available">n/a</td>`
+        : html`<td class="grid-not-available">n/a</td>`
       )}
     </tr>
   `;
@@ -28,7 +29,7 @@ function AllJobsSelectionCheckbox({ ticket, promotion, jobNames }) {
   const isSelectedForSomeJobs = jobNames.some(isPromotionSelected) && !isSelectedForAllJobs;
 
   return html`
-    <input type="checkbox" aria-label=${`All jobs: ${promotion}`}
+    <input type="checkbox" class="promotion-checkbox" aria-label=${`All jobs: ${promotion}`}
            checked=${isSelectedForAllJobs} indeterminate=${isSelectedForSomeJobs}
            onChange=${(event) => ticket.setPromotionSelectionForJobs(jobNames, promotion, event.target.checked)} />
   `;
@@ -51,25 +52,22 @@ function AllJobsSelectionRow({ ticket, selectedJobNames, columnPromotions, jobsC
 }
 
 function PromotionGrid({ ticket, selectedJobNames, columnPromotions, jobsConfig }) {
+  const header = html`
+    <tr>
+      <th scope="col">Job</th>
+      ${columnPromotions.map((promotion) => html`<th key=${promotion} scope="col">${promotion}</th>`)}
+    </tr>
+    <${AllJobsSelectionRow} ticket=${ticket} selectedJobNames=${selectedJobNames}
+                            columnPromotions=${columnPromotions} jobsConfig=${jobsConfig} />
+  `;
+
   return html`
-    <div class="promotion-grid-frame">
-      <table class="promotion-grid">
-        <thead>
-          <tr>
-            <th scope="col">Job</th>
-            ${columnPromotions.map((promotion) => html`<th key=${promotion} scope="col">${promotion}</th>`)}
-          </tr>
-          <${AllJobsSelectionRow} ticket=${ticket} selectedJobNames=${selectedJobNames}
-                                  columnPromotions=${columnPromotions} jobsConfig=${jobsConfig} />
-        </thead>
-        <tbody>
-          ${selectedJobNames.map((jobName) => html`
-            <${PromotionRow} key=${jobName} ticket=${ticket} jobName=${jobName}
-                             availablePromotions=${jobsConfig[jobName].promotions} columnPromotions=${columnPromotions} />
-          `)}
-        </tbody>
-      </table>
-    </div>
+    <${Grid} header=${header}>
+      ${selectedJobNames.map((jobName) => html`
+        <${PromotionRow} key=${jobName} ticket=${ticket} jobName=${jobName}
+                         availablePromotions=${jobsConfig[jobName].promotions} columnPromotions=${columnPromotions} />
+      `)}
+    <//>
   `;
 }
 
