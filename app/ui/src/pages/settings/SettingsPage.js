@@ -142,7 +142,7 @@ export function SettingsPage() {
         </div>
       </div>
 
-      <div class="settings-footer" inert=${isLocked}>
+      <div class="page-footer settings-footer" inert=${isLocked}>
         <button class="btn-reset" onClick=${onResetClicked}>Reset to defaults</button>
         <button class="btn-save" disabled=${!hasUnsavedChanges} onClick=${onSaveClicked}>Save</button>
       </div>

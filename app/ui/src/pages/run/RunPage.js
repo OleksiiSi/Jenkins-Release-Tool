@@ -53,7 +53,7 @@ export function RunPage() {
           ${tickets.map((ticket, index) => html`<${TicketCard} key=${ticket.cardUid} ticket=${ticket} index=${index} jobsConfig=${jobsConfig} />`)}
         </div>
 
-        <div class="run-panel">
+        <div class="page-footer">
           <button class="run-btn" onClick=${onRunAllClicked}>▶ Run all (${count} tickets)</button>
           <span class="run-status">${runStore.isRunInProgress.value ? 'Running…' : 'Ready to run'}</span>
         </div>
