@@ -1,6 +1,7 @@
 import { html } from 'htm/preact';
 import { useModel } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
+import { MessageBanner } from '../../components/MessageBanner.js';
 import { Modal } from '../../components/Modal.js';
 import { AddJobsModel } from '../../stores/add-jobs.js';
 import { screenStore } from '../../stores/screen.js';
@@ -72,12 +73,10 @@ function LoadError({ onClose }) {
   }
 
   return html`
-    <div class="add-jobs-error" role="alert">
-      <div class="add-jobs-error-icon" aria-hidden="true">!</div>
-      <div class="add-jobs-error-title">Snap, something went wrong</div>
+    <${MessageBanner} messageType="error" iconType="exclamation" title="Snap, something went wrong">
       <div class="add-jobs-error-text">The jobs couldn't be loaded from Jenkins. Please check the Log for details.</div>
       <button class="modal-btn-cancel" type="button" onClick=${onOpenLogClicked}>Open the Log</button>
-    </div>
+    <//>
   `;
 }
 

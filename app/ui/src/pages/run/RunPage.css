@@ -46,6 +46,10 @@
     gap: 10px;
 }
 
+.tickets-list > .message-banner { flex: 1; }
+.tickets-list > .message-banner .add-ticket-btn { margin: 20px 0 26px; padding: 11px 26px; font-size: 14px; }
+.no-tickets-help { font-size: 13px; }
+
 .run-panel {
     padding: 14px 16px;
     border-bottom: 1px solid var(--border);

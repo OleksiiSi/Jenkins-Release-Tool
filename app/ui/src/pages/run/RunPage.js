@@ -25,6 +25,11 @@ export function RunPage() {
     screenStore.switchToPage('settings');
   }
 
+  function onHelpLinkClicked(event) {
+    event.preventDefault();
+    screenStore.switchToPage('help');
+  }
+
   return html`
     <div class="main">
       <div class="tickets-col">
@@ -40,6 +45,11 @@ export function RunPage() {
                           message="Can't start — there are errors:" errors=${errors.value} />
 
         <div class="tickets-list">
+          <${MessageBanner} messageType="info" isVisible=${count === 0} iconType="exclamation" title="Nothing to run yet.">
+            <div>Add a ticket to build and promote your jobs.</div>
+            <button class="add-ticket-btn" onClick=${() => ticketsStore.addTicket()}>+ Add ticket</button>
+            <div class="no-tickets-help">First time here? <a href="#" onClick=${onHelpLinkClicked}>Help</a> explains every step.</div>
+          <//>
           ${tickets.map((ticket, index) => html`<${TicketCard} key=${ticket.cardUid} ticket=${ticket} index=${index} jobsConfig=${jobsConfig} />`)}
         </div>
 

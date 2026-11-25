@@ -1,26 +1,67 @@
 .message-banner {
-    border: 1px solid;
+    border: 1px solid var(--banner-color);
     border-radius: var(--radius);
     padding: 10px 14px;
     font-size: 12px;
     margin: 0 16px 12px;
 }
 .message-banner.error {
+    --banner-color: var(--fail);
     background: rgba(224,97,107,.12);
-    border-color: var(--fail);
     color: #ffb3b8;
 }
 .message-banner.warning {
+    --banner-color: var(--warn);
     background: rgba(217,164,65,.12);
-    border-color: var(--warn);
     color: #f0cf8a;
 }
 .message-banner.success {
+    --banner-color: var(--ok);
     background: rgba(76,175,125,.12);
-    border-color: var(--ok);
     color: #a6e3c1;
+}
+.message-banner.info {
+    --banner-color: var(--accent);
+    background: rgba(91,140,255,.12);
+    color: #b9ceff;
 }
 /* Without this, the first banner of a tab view touches its back bar. */
 .tab-back-bar + .message-banner { margin-top: 12px; }
 .message-banner ul { margin: 4px 0 0; padding-left: 18px; }
 .message-banner a { color: inherit; text-decoration: underline; }
+
+/* With an icon or a title: a big centered message instead of a thin strip. */
+.message-banner.large {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 24px;
+    border: none;
+    background: none;
+    color: var(--text-dim);
+    font-size: 15px;
+    text-align: center;
+}
+.message-banner.large a { color: var(--accent); }
+.message-banner-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 18px;
+    border: 1px solid color-mix(in srgb, var(--banner-color) 40%, transparent);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--banner-color) 12%, transparent);
+    color: var(--banner-color);
+}
+.message-banner-icon svg {
+    width: 54%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+.message-banner-title { margin-bottom: 8px; color: var(--text); font-size: 26px; font-weight: 600; }

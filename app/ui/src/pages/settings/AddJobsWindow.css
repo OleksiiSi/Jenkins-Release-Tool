@@ -39,38 +39,21 @@
 }
 .add-jobs-state { padding: 12px; font-size: 12px; color: var(--text-dim); }
 
-.add-jobs-error {
+/* The load error fills the list, so it is smaller than other large banners. */
+.add-jobs-list > .message-banner {
     height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
     gap: 6px;
     padding: 20px;
-    text-align: center;
 }
-.add-jobs-error-icon {
-    width: 44px;
-    height: 44px;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(224,97,107,.4);
-    border-radius: 50%;
-    background: rgba(224,97,107,.12);
-    color: var(--fail);
-    font-size: 22px;
-    font-weight: 700;
-}
-.add-jobs-error-title { font-size: 15px; font-weight: 600; }
+.add-jobs-list .message-banner-icon { width: 44px; height: 44px; margin-bottom: 8px; }
+.add-jobs-list .message-banner-title { margin: 0; font-size: 15px; }
 .add-jobs-error-text {
     max-width: 340px;
     font-size: 12px;
     line-height: 1.5;
     color: var(--text-dim);
 }
-.add-jobs-error .modal-btn-cancel { margin-top: 12px; }
+.add-jobs-list > .message-banner .modal-btn-cancel { margin-top: 12px; }
 
 .add-jobs-list input[type="checkbox"] {
     appearance: none;
