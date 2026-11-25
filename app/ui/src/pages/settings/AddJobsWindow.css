@@ -91,7 +91,7 @@
 .add-jobs-list input[type="checkbox"]:checked,
 .add-jobs-list input[type="checkbox"]:indeterminate { background: var(--accent); border-color: var(--accent); }
 .add-jobs-list input[type="checkbox"]:checked::before { content: '✓'; }
-.add-jobs-list input[type="checkbox"]:indeterminate::before { content: '–'; font-weight: 700; }
+.add-jobs-list input[type="checkbox"]:indeterminate::before { content: ''; width: 9px; height: 2px; background: currentColor; }
 .add-jobs-list input[type="checkbox"]:disabled {
     background: #4a4d5a;
     border-color: #4a4d5a;
