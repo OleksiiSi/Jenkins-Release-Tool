@@ -3,6 +3,8 @@ import { computed, createModel, signal } from '@preact/signals-core';
 const TicketModel = createModel((cardUid) => {
   const ticketId = signal('');
   const isCardExpanded = signal(true);
+  const isJobSectionExpanded = signal(true);
+  const isPromotionSectionExpanded = signal(true);
   // { [jobName]: { parameters: { [name]: { value, isSharingSource, definition } },
   // unsupportedParameterNames: string[], selectedPromotions: string[] } }
   const selectedJobsBaseline = signal({});
@@ -69,6 +71,14 @@ const TicketModel = createModel((cardUid) => {
     isCardExpanded.value = !isCardExpanded.value;
   }
 
+  function switchJobSectionExpansion() {
+    isJobSectionExpanded.value = !isJobSectionExpanded.value;
+  }
+
+  function switchPromotionSectionExpansion() {
+    isPromotionSectionExpanded.value = !isPromotionSectionExpanded.value;
+  }
+
   function toggleJobSelection(jobName, jobDef) {
     if (jobName in selectedJobsBaseline.value) {
       selectedJobsBaseline.value = Object.fromEntries(
@@ -133,10 +143,14 @@ const TicketModel = createModel((cardUid) => {
     get cardUid() { return cardUid; },
     ticketId: computed(() => ticketId.value),
     isCardExpanded: computed(() => isCardExpanded.value),
+    isJobSectionExpanded: computed(() => isJobSectionExpanded.value),
+    isPromotionSectionExpanded: computed(() => isPromotionSectionExpanded.value),
     selectedJobsWithSharedValues,
     sharedParameters,
     setTicketId,
     switchCardExpansion,
+    switchJobSectionExpansion,
+    switchPromotionSectionExpansion,
     toggleJobSelection,
     setJobParameter,
     setSharedSource,

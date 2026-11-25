@@ -1,4 +1,5 @@
 import { html } from 'htm/preact';
+import { TicketSection } from './TicketSection.js';
 
 function PromotionRow({ ticket, jobName, availablePromotions, columnPromotions }) {
   const { selectedPromotions } = ticket.selectedJobsWithSharedValues.value[jobName];
@@ -49,14 +50,14 @@ export function PromotionSection({ ticket, jobsConfig }) {
   if (selectedJobNames.length === 0) return null;
 
   return html`
-    <div class="ticket-section">
-      <h3>2 · Promotions</h3>
+    <${TicketSection} title="2 · Promotions" isExpanded=${ticket.isPromotionSectionExpanded.value}
+                      onSwitchExpansion=${ticket.switchPromotionSectionExpansion}>
       ${columnPromotions.length === 0
         ? html`<div class="jobs-empty">The selected jobs have no promotions.</div>`
         : html`
           <${PromotionGrid} ticket=${ticket} selectedJobNames=${selectedJobNames}
                             columnPromotions=${columnPromotions} jobsConfig=${jobsConfig} />
         `}
-    </div>
+    <//>
   `;
 }

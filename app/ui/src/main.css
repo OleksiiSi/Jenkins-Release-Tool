@@ -3,6 +3,7 @@
 @import "./components/HeaderBar.css";
 @import "./pages/run/RunPage.css";
 @import "./pages/run/TicketCard.css";
+@import "./pages/run/TicketSection.css";
 @import "./pages/run/JobSection.css";
 @import "./pages/run/ParamInput.css";
 @import "./pages/run/PromotionSection.css";

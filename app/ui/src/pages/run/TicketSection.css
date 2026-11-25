@@ -1,0 +1,22 @@
+.ticket-section + .ticket-section {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+.ticket-section > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+.ticket-section[open] > summary { margin-bottom: 8px; }
+.ticket-section[open] > summary .chevron { transform: rotate(90deg); }
+.ticket-section h3 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--accent);
+}

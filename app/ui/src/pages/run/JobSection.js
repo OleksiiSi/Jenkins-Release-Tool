@@ -1,6 +1,7 @@
 import { html } from 'htm/preact';
 import { screenStore } from '../../stores/screen.js';
 import { ParamInput } from './ParamInput.js';
+import { TicketSection } from './TicketSection.js';
 
 function ParameterDetails({ ticket, jobName, jobDef }) {
   if (jobDef.parameters.length === 0) return null;
@@ -65,13 +66,13 @@ export function JobSection({ ticket, jobsConfig }) {
   }
 
   return html`
-    <div class="ticket-section">
-      <h3>1 · Jobs</h3>
+    <${TicketSection} title="1 · Jobs" isExpanded=${ticket.isJobSectionExpanded.value}
+                      onSwitchExpansion=${ticket.switchJobSectionExpansion}>
       <div class="jobs-checkbox-list">
         ${jobNames.length === 0
           ? html`<div class="jobs-empty">No jobs yet — add them in <a href="#" onClick=${onSettingsLinkClicked}>Settings</a>.</div>`
           : jobNames.map((jobName) => html`<${JobRow} key=${jobName} ticket=${ticket} jobName=${jobName} jobDef=${jobsConfig[jobName]} />`)}
       </div>
-    </div>
+    <//>
   `;
 }
