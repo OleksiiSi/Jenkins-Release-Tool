@@ -10,3 +10,5 @@
 .param-text-input:focus { outline: none; border-color: var(--accent); }
 
 .param-input-row { margin-bottom: 12px; }
+.param-text-input:disabled,
+.param-input-line .settings-input:disabled { opacity: .6; cursor: not-allowed; }

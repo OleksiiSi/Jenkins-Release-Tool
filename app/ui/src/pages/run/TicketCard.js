@@ -5,7 +5,7 @@ import { pluralize } from '../../utils.js';
 import { JobSection } from './JobSection.js';
 
 export function TicketCard({ ticket, index, jobsConfig }) {
-  const selectedJobs = ticket.selectedJobs.value;
+  const selectedJobs = ticket.selectedJobsWithSharedValues.value;
   const isExpanded = ticket.isCardExpanded.value;
   const selectedJobNames = Object.keys(selectedJobs);
   const promotionCount = selectedJobNames.reduce((total, jobName) => total + selectedJobs[jobName].promotions.length, 0);

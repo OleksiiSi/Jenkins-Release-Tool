@@ -3,9 +3,63 @@ import { computed, createModel, signal } from '@preact/signals-core';
 const TicketModel = createModel((cardUid) => {
   const ticketId = signal('');
   const isCardExpanded = signal(true);
-  // { [jobName]: { parameters: { [name]: value }, unsupportedParameters: string[], promotions: string[] } };
-  // key order = the order jobs were checked
-  const selectedJobs = signal({});
+  // { [jobName]: { parameters: { [name]: { value, isSharingSource, definition } },
+  // unsupportedParameterNames: string[], promotions: string[] } }
+  const selectedJobsBaseline = signal({});
+
+  // Map<parameterName, { sharingJobNames, sourceJobName }>
+  const sharedParameters = computed(() => new Map(
+      [...findShareableParameters(selectedJobsBaseline.value)].map(([parameterName, sharingJobNames]) => {
+        const sourceJobName = sharingJobNames.find(
+            (jobName) => selectedJobsBaseline.value[jobName].parameters[parameterName].isSharingSource
+        ) ?? null;
+
+        return [parameterName, { sharingJobNames, sourceJobName }];
+      })
+  ));
+
+  const selectedJobsWithSharedValues = computed(() => applySharing(selectedJobsBaseline.value, sharedParameters.value));
+
+  // The parameters that two or more of the ticket's jobs define, all of them the same way (same type and dropdown
+  // options): Map<parameterName, sharingJobNames>.
+  function findShareableParameters(ticketJobs) {
+    const definitionsByParameter = new Map(); // parameterName -> { distinctDefinitions: Set of type + options, jobNames }
+
+    for (const [jobName, job] of Object.entries(ticketJobs)) {
+      for (const [name, { definition: { type, dropdown_options } }] of Object.entries(job.parameters)) {
+        if (!definitionsByParameter.has(name)) definitionsByParameter.set(name, { distinctDefinitions: new Set(), jobNames: [] });
+        definitionsByParameter.get(name).distinctDefinitions.add(JSON.stringify([type, dropdown_options]));
+        definitionsByParameter.get(name).jobNames.push(jobName);
+      }
+    }
+
+    return new Map(
+        [...definitionsByParameter]
+            .filter(([, { distinctDefinitions, jobNames }]) => jobNames.length >= 2 && distinctDefinitions.size === 1)
+            .map(([name, { jobNames }]) => [name, jobNames])
+    );
+  }
+
+  // The value of a source replaces the values of the other jobs that share its parameter. ticketJobs keeps their own
+  // values, so they come back when the sharing ends.
+  function applySharing(ticketJobs, sharedParametersOfJobs) {
+    return Object.fromEntries(
+        Object.entries(ticketJobs).map(([jobName, job]) => {
+          const parameters = Object.fromEntries(
+              Object.entries(job.parameters).map(([parameterName, parameter]) => {
+                const sourceJobName = sharedParametersOfJobs.get(parameterName)?.sourceJobName ?? null;
+                const value = sourceJobName === null
+                    ? parameter.value
+                    : ticketJobs[sourceJobName].parameters[parameterName].value;
+
+                return [parameterName, { ...parameter, value }];
+              })
+          );
+
+          return [jobName, { ...job, parameters }];
+        })
+    );
+  }
 
   function setTicketId(value) {
     ticketId.value = value;
@@ -16,39 +70,62 @@ const TicketModel = createModel((cardUid) => {
   }
 
   function toggleJobSelection(jobName, jobDef) {
-    if (jobName in selectedJobs.value) {
-      selectedJobs.value = Object.fromEntries(
-          Object.entries(selectedJobs.value).filter(([name]) => name !== jobName)
+    if (jobName in selectedJobsBaseline.value) {
+      selectedJobsBaseline.value = Object.fromEntries(
+          Object.entries(selectedJobsBaseline.value).filter(([name]) => name !== jobName)
       );
     }
     else {
       const parameters = Object.fromEntries(
-          jobDef.parameters.map((parameter) => [parameter.name, parameter.default])
+          jobDef.parameters.map((parameter) => [
+            parameter.name,
+            { value: parameter.default, isSharingSource: false, definition: parameter },
+          ])
       );
-      selectedJobs.value = {
-        ...selectedJobs.value,
-        [jobName]: { parameters, unsupportedParameters: jobDef.unsupported_parameters, promotions: [] },
+
+      selectedJobsBaseline.value = {
+        ...selectedJobsBaseline.value,
+        [jobName]: {
+          parameters,
+          unsupportedParameterNames: jobDef.unsupported_parameters,
+          promotions: [],
+        },
       };
     }
   }
 
   function setJobParameter(jobName, parameterName, parameterValue) {
-    const job = selectedJobs.value[jobName];
-    selectedJobs.value = {
-      ...selectedJobs.value,
+    const job = selectedJobsBaseline.value[jobName];
+    selectedJobsBaseline.value = {
+      ...selectedJobsBaseline.value,
       [jobName]: {
         ...job,
-        parameters: { ...job.parameters, [parameterName]: parameterValue }
+        parameters: { ...job.parameters, [parameterName]: { ...job.parameters[parameterName], value: parameterValue } }
       },
     };
   }
 
+  // jobName = null releases the parameter: every job gets its own value back and is editable again.
+  function setSharedSource(parameterName, jobName) {
+    selectedJobsBaseline.value = Object.fromEntries(
+        Object.entries(selectedJobsBaseline.value).map(([name, job]) => {
+          if (parameterName in job.parameters) {
+            const parameter = { ...job.parameters[parameterName], isSharingSource: name === jobName };
+            return [name, { ...job, parameters: { ...job.parameters, [parameterName]: parameter } }];
+          }
+          else {
+            return [name, job];
+          }
+        })
+    );
+  }
+
   function togglePromotionSelection(jobName, promotionName) {
-    const job = selectedJobs.value[jobName];
+    const job = selectedJobsBaseline.value[jobName];
     const promotions = job.promotions.includes(promotionName)
       ? job.promotions.filter((promotion) => promotion !== promotionName)
       : [...job.promotions, promotionName];
-    selectedJobs.value = { ...selectedJobs.value, [jobName]: { ...job, promotions } };
+    selectedJobsBaseline.value = { ...selectedJobsBaseline.value, [jobName]: { ...job, promotions } };
   }
 
   return {
@@ -56,11 +133,13 @@ const TicketModel = createModel((cardUid) => {
     get cardUid() { return cardUid; },
     ticketId: computed(() => ticketId.value),
     isCardExpanded: computed(() => isCardExpanded.value),
-    selectedJobs: computed(() => selectedJobs.value),
+    selectedJobsWithSharedValues,
+    sharedParameters,
     setTicketId,
     switchCardExpansion,
     toggleJobSelection,
     setJobParameter,
+    setSharedSource,
     togglePromotionSelection,
   };
 });
@@ -85,10 +164,10 @@ const TicketListModel = createModel(() => {
   function buildTicketRequests() {
     return ticketList.value.map((ticket) => ({
       ticket_id: ticket.ticketId.value,
-      jobs: Object.entries(ticket.selectedJobs.value).map(([jobName, job]) => ({
+      jobs: Object.entries(ticket.selectedJobsWithSharedValues.value).map(([jobName, job]) => ({
         job_name: jobName,
-        parameters: { ...job.parameters },
-        unsupported_parameters: [...job.unsupportedParameters],
+        parameters: Object.fromEntries(Object.entries(job.parameters).map(([name, parameter]) => [name, parameter.value])),
+        unsupported_parameters: [...job.unsupportedParameterNames],
         promotions: [...job.promotions],
       })),
     }));
