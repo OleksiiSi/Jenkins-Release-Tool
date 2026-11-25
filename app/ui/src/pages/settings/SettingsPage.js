@@ -2,7 +2,7 @@ import { html } from 'htm/preact';
 import { useSignal } from '@preact/signals';
 import { useLayoutEffect } from 'preact/hooks';
 import { MessageBanner } from '../../components/MessageBanner.js';
-import { TabView } from '../../components/TabView.js';
+import { Page } from '../../components/Page.js';
 import { confirmStore } from '../../stores/confirm.js';
 import { runStore } from '../../stores/run.js';
 import { settingsStore } from '../../stores/settings.js';
@@ -84,15 +84,22 @@ export function SettingsPage() {
     if (!isResetRefused) invalidFields.value = [];
   }
 
+  const footer = html`
+    <div class="settings-footer" inert=${isLocked}>
+      <button class="btn-reset" onClick=${onResetClicked}>Reset to defaults</button>
+      <button class="btn-save" disabled=${!hasUnsavedChanges} onClick=${onSaveClicked}>Save</button>
+    </div>
+  `;
+
   return html`
-    <${TabView}>
+    <${Page} footer=${footer}>
       <${MessageBanner} messageType="warning" isVisible=${isLocked}
                         message="Locked while builds or promotions are running." />
       <${MessageBanner} messageType="warning" isVisible=${hasUnsavedChanges && !isLocked}
                         message="● You have unsaved changes. Press Save to apply them." />
       <${MessageBanner} isVisible=${resultBanner.value !== null} ...${resultBanner.value} />
 
-      <div class="settings-view-inner-scroll" inert=${isLocked}>
+      <div class="page-content settings-view-inner-scroll" inert=${isLocked}>
         <div class="settings-inner">
 
           <div class="settings-section">
@@ -140,11 +147,6 @@ export function SettingsPage() {
           </div>
 
         </div>
-      </div>
-
-      <div class="page-footer settings-footer" inert=${isLocked}>
-        <button class="btn-reset" onClick=${onResetClicked}>Reset to defaults</button>
-        <button class="btn-save" disabled=${!hasUnsavedChanges} onClick=${onSaveClicked}>Save</button>
       </div>
     <//>
   `;

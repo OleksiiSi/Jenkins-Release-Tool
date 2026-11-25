@@ -1,17 +1,9 @@
 [inert] { opacity: .55; }
 
-.settings-view-inner-scroll {
-    flex: 1;
-    overflow-y: auto;
-    /* Keeps the content centered next to the scrollbar, so it lines up with the footer. */
-    scrollbar-gutter: stable both-edges;
-    min-height: 0;
-}
-
 .settings-inner {
-    max-width: var(--page-width);
+    width: var(--page-width);
     margin: 0 auto;
-    padding: 24px 20px 60px;
+    padding: 24px 0 60px;
 }
 
 .settings-section {
@@ -39,7 +31,7 @@
 }
 .settings-row-narrow { max-width: 160px; }
 
-.settings-footer { justify-content: center; gap: 12px; }
+.settings-footer { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .btn-save {
     background: var(--ok);
     color: #0d1b13;

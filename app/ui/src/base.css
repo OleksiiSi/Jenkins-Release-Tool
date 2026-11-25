@@ -11,7 +11,7 @@
     --fail: #e0616b;
     --warn: #d9a441;
     --radius: 8px;
-    --page-width: clamp(720px, 80vw, 1100px);
+    --page-width: calc(clamp(720px, 80vw, 1100px) - 40px);
     font-family: "Segoe UI", "Inter", system-ui, sans-serif;
 }
 
@@ -76,17 +76,6 @@ body {
 }
 .list-add-btn:hover:not(:disabled) { color: var(--text); border-color: var(--accent-dim); }
 .list-add-btn:disabled { opacity: .45; cursor: not-allowed; }
-
-/* The bar at the bottom of a page. Its line is as wide as the content of the page. */
-.page-footer {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    width: calc(var(--page-width) - 40px);
-    margin: 0 auto;
-    padding: 14px 0 16px;
-    border-top: 1px solid var(--border);
-}
 
 .chevron { color: var(--text-dim); font-size: 11px; transition: transform .15s; }
 

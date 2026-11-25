@@ -1,11 +1,11 @@
 import { html } from 'htm/preact';
-import { TabView } from '../../components/TabView.js';
+import { Page } from '../../components/Page.js';
 
 // Static tutorial copy, edit the text in place. Written to the Google developer documentation style guide:
 // second person, sentence-case headings, numbered steps, UI labels in bold exactly as they appear.
 export function HelpPage() {
   return html`
-    <${TabView}>
+    <${Page}>
       <div class="help-layout">
           <nav class="help-nav" aria-label="Help contents">
               <ul>

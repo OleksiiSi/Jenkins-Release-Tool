@@ -1,26 +1,9 @@
-.main {
-    flex: 1;
-    display: flex;
-    min-height: 0;
-}
-
-.tickets-col {
-    /* The space left and right of the page: its content is as wide as the content of the Settings page. */
-    --page-side: calc((100% - var(--page-width)) / 2 + 20px);
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-.tickets-col > .message-banner { margin-inline: var(--page-side); }
-.tickets-header + .message-banner { margin-top: 12px; }
-
 .tickets-header {
-    padding: 10px var(--page-side);
-    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: var(--page-width);
+    margin: 0 auto;
 }
 .tickets-header h2 {
     font-size: 12px;
@@ -43,15 +26,13 @@
 .add-ticket-btn:hover { filter: brightness(1.1); }
 
 .tickets-list {
-    flex: 1;
-    overflow-y: auto;
-    /* 8px is the scrollbar: its space is kept on both sides, so the cards line up with the rest of the page. */
-    scrollbar-gutter: stable both-edges;
-    padding: 16px calc(var(--page-side) - 8px);
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 10px;
+    padding: 16px 0;
 }
+.tickets-list > * { width: var(--page-width); }
 
 .tickets-list > .message-banner { flex: 1; }
 .tickets-list > .message-banner .add-ticket-btn { margin: 20px 0 26px; padding: 11px 26px; font-size: 14px; }

@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { TabView } from '../../components/TabView.js';
+import { Page } from '../../components/Page.js';
 import { logStore } from '../../stores/log.js';
 
 export function LogPage() {
@@ -20,7 +20,7 @@ export function LogPage() {
   };
 
   return html`
-    <${TabView}>
+    <${Page}>
       <div class="log-panel">
         <h2>Log <span class="clear-btn" onClick=${() => logStore.clear()}>Clear</span></h2>
         <div class="log-box" ref=${logBox} onScroll=${onScroll}>
