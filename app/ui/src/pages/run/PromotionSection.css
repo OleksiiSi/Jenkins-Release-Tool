@@ -1,0 +1,35 @@
+.promotion-grid-frame {
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+.promotion-grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+}
+.promotion-grid th,
+.promotion-grid td {
+    min-width: 80px;
+    padding: 7px 10px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    white-space: nowrap;
+}
+.promotion-grid th { font-weight: 600; }
+.promotion-grid thead th { background: var(--panel-alt); }
+.promotion-grid th:first-child { min-width: 150px; text-align: left; }
+.promotion-grid tr > :last-child { border-right: none; }
+.promotion-grid tbody tr:last-child > * { border-bottom: none; }
+.promotion-grid input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    vertical-align: middle;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.promotion-grid .promotion-not-available { color: var(--text-dim); }

@@ -3,12 +3,13 @@ import { confirmStore } from '../../stores/confirm.js';
 import { ticketsStore } from '../../stores/tickets.js';
 import { pluralize } from '../../utils.js';
 import { JobSection } from './JobSection.js';
+import { PromotionSection } from './PromotionSection.js';
 
 export function TicketCard({ ticket, index, jobsConfig }) {
   const selectedJobs = ticket.selectedJobsWithSharedValues.value;
   const isExpanded = ticket.isCardExpanded.value;
   const selectedJobNames = Object.keys(selectedJobs);
-  const promotionCount = selectedJobNames.reduce((total, jobName) => total + selectedJobs[jobName].promotions.length, 0);
+  const promotionCount = selectedJobNames.reduce((total, jobName) => total + selectedJobs[jobName].selectedPromotions.length, 0);
 
   async function onRemoveClicked(event) {
     event.stopPropagation();
@@ -34,6 +35,7 @@ export function TicketCard({ ticket, index, jobsConfig }) {
       ${isExpanded ? html`
         <div class="ticket-body">
           <${JobSection} ticket=${ticket} jobsConfig=${jobsConfig} />
+          <${PromotionSection} ticket=${ticket} jobsConfig=${jobsConfig} />
         </div>
       ` : null}
     </div>

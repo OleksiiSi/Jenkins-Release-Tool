@@ -4,7 +4,7 @@ const TicketModel = createModel((cardUid) => {
   const ticketId = signal('');
   const isCardExpanded = signal(true);
   // { [jobName]: { parameters: { [name]: { value, isSharingSource, definition } },
-  // unsupportedParameterNames: string[], promotions: string[] } }
+  // unsupportedParameterNames: string[], selectedPromotions: string[] } }
   const selectedJobsBaseline = signal({});
 
   // Map<parameterName, { sharingJobNames, sourceJobName }>
@@ -88,7 +88,7 @@ const TicketModel = createModel((cardUid) => {
         [jobName]: {
           parameters,
           unsupportedParameterNames: jobDef.unsupported_parameters,
-          promotions: [],
+          selectedPromotions: [],
         },
       };
     }
@@ -122,10 +122,10 @@ const TicketModel = createModel((cardUid) => {
 
   function togglePromotionSelection(jobName, promotionName) {
     const job = selectedJobsBaseline.value[jobName];
-    const promotions = job.promotions.includes(promotionName)
-      ? job.promotions.filter((promotion) => promotion !== promotionName)
-      : [...job.promotions, promotionName];
-    selectedJobsBaseline.value = { ...selectedJobsBaseline.value, [jobName]: { ...job, promotions } };
+    const selectedPromotions = job.selectedPromotions.includes(promotionName)
+      ? job.selectedPromotions.filter((promotion) => promotion !== promotionName)
+      : [...job.selectedPromotions, promotionName];
+    selectedJobsBaseline.value = { ...selectedJobsBaseline.value, [jobName]: { ...job, selectedPromotions } };
   }
 
   return {
@@ -168,7 +168,7 @@ const TicketListModel = createModel(() => {
         job_name: jobName,
         parameters: Object.fromEntries(Object.entries(job.parameters).map(([name, parameter]) => [name, parameter.value])),
         unsupported_parameters: [...job.unsupportedParameterNames],
-        promotions: [...job.promotions],
+        promotions: [...job.selectedPromotions],
       })),
     }));
   }

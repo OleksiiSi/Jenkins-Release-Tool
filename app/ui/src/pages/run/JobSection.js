@@ -8,7 +8,7 @@ function ParameterDetails({ ticket, jobName, jobDef }) {
   const jobSelection = ticket.selectedJobsWithSharedValues.value[jobName];
 
   return html`
-    <div class="field-row">
+    <div class="field-row job-params-block">
       <label>Parameters</label>
       <div>
         ${jobDef.parameters.map((paramDefinition) => {
@@ -42,36 +42,6 @@ function ParameterDetails({ ticket, jobName, jobDef }) {
   `;
 }
 
-function PromotionDetails({ ticket, jobName, jobDef }) {
-  if (jobDef.promotions.length === 0) return null;
-
-  const jobSelection = ticket.selectedJobsWithSharedValues.value[jobName];
-
-  return html`
-    <div class="field-row">
-      <label>Promotions</label>
-      <div class="checkbox-list">
-        ${jobDef.promotions.map((promotion) => html`
-          <label>
-            <input type="checkbox" checked=${jobSelection.promotions.includes(promotion)}
-                   onChange=${() => ticket.togglePromotionSelection(jobName, promotion)} />
-            <span>${promotion}</span>
-          </label>
-        `)}
-      </div>
-    </div>
-  `;
-}
-
-function JobDetails({ ticket, jobName, jobDef }) {
-  return html`
-    <div class="job-params-block">
-      <${ParameterDetails} ticket=${ticket} jobName=${jobName} jobDef=${jobDef} />
-      <${PromotionDetails} ticket=${ticket} jobName=${jobName} jobDef=${jobDef} />
-    </div>
-  `;
-}
-
 function JobRow({ ticket, jobName, jobDef }) {
   const isChecked = jobName in ticket.selectedJobsWithSharedValues.value;
 
@@ -81,7 +51,7 @@ function JobRow({ ticket, jobName, jobDef }) {
         <input type="checkbox" checked=${isChecked} onChange=${() => ticket.toggleJobSelection(jobName, jobDef)} />
         <span class="job-checkbox-label">${jobName}</span>
       </label>
-      ${isChecked ? html`<${JobDetails} ticket=${ticket} jobName=${jobName} jobDef=${jobDef} />` : null}
+      ${isChecked ? html`<${ParameterDetails} ticket=${ticket} jobName=${jobName} jobDef=${jobDef} />` : null}
     </div>
   `;
 }
@@ -95,8 +65,8 @@ export function JobSection({ ticket, jobsConfig }) {
   }
 
   return html`
-    <div class="field-row">
-      <label>Jobs</label>
+    <div class="ticket-section">
+      <h3>1 · Jobs</h3>
       <div class="jobs-checkbox-list">
         ${jobNames.length === 0
           ? html`<div class="jobs-empty">No jobs yet — add them in <a href="#" onClick=${onSettingsLinkClicked}>Settings</a>.</div>`
