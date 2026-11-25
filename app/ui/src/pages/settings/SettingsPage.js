@@ -1,16 +1,16 @@
 import { html } from 'htm/preact';
 import { useSignal } from '@preact/signals';
 import { useLayoutEffect } from 'preact/hooks';
-import { MessageBanner } from '../../components/MessageBanner.js';
-import { Page } from '../../components/Page.js';
+import { MessageBanner } from '../../commonComponents/MessageBanner.js';
+import { Page } from '../../commonComponents/Page.js';
 import { confirmStore } from '../../stores/confirm.js';
 import { runStore } from '../../stores/run.js';
 import { settingsStore } from '../../stores/settings.js';
 import { ticketsStore } from '../../stores/tickets.js';
 import { pluralize } from '../../utils.js';
-import { JobsTable } from './JobsTable.js';
+import { JobsTable } from './components/JobsTable.js';
+import { TokenField } from './components/TokenField.js';
 import { FIX_BEFORE_SAVING_MESSAGE, SETTINGS_LOCKED_MESSAGE } from './errorMessages.js';
-import { TokenField } from './TokenField.js';
 
 function FormInput({ id, label, value, isInvalid, onInput, type = 'text', min, placeholder, isNarrow = false }) {
   const input = html`

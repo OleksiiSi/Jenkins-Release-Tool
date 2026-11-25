@@ -1,5 +1,5 @@
 import { html } from 'htm/preact';
-import { screenStore } from '../../stores/screen.js';
+import { screenStore } from '../../../stores/screen.js';
 import { ParamInput } from './ParamInput.js';
 import { TicketSection } from './TicketSection.js';
 

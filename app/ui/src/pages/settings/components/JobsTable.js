@@ -1,7 +1,7 @@
 import { html } from 'htm/preact';
 import { useSignal } from '@preact/signals';
-import { confirmStore } from '../../stores/confirm.js';
-import { settingsStore } from '../../stores/settings.js';
+import { confirmStore } from '../../../stores/confirm.js';
+import { settingsStore } from '../../../stores/settings.js';
 import { AddJobsWindow } from './AddJobsWindow.js';
 
 function ParameterChip({ parameter }) {

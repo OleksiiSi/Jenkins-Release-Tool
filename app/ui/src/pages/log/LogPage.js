@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { Page } from '../../components/Page.js';
+import { Page } from '../../commonComponents/Page.js';
 import { logStore } from '../../stores/log.js';
 
 export function LogPage() {

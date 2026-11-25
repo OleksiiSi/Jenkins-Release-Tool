@@ -1,12 +1,12 @@
 import { html } from 'htm/preact';
 import { useModel } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
-import { MessageBanner } from '../../components/MessageBanner.js';
-import { Modal } from '../../components/Modal.js';
-import { AddJobsModel } from '../../stores/add-jobs.js';
-import { screenStore } from '../../stores/screen.js';
-import { settingsStore } from '../../stores/settings.js';
-import { pluralize } from '../../utils.js';
+import { MessageBanner } from '../../../commonComponents/MessageBanner.js';
+import { Modal } from '../../../commonComponents/Modal.js';
+import { AddJobsModel } from '../../../stores/add-jobs.js';
+import { screenStore } from '../../../stores/screen.js';
+import { settingsStore } from '../../../stores/settings.js';
+import { pluralize } from '../../../utils.js';
 
 function UsedBadge() {
   return html`<span class="add-job-badge">Already used</span>`;

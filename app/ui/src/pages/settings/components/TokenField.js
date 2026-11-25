@@ -1,9 +1,9 @@
 import { html } from 'htm/preact';
 import { useSignal } from '@preact/signals';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { screenStore } from '../../stores/screen.js';
-import { settingsStore } from '../../stores/settings.js';
-import { SETTINGS_LOCKED_MESSAGE, TOKEN_REQUIRED_MESSAGE } from './errorMessages.js';
+import { screenStore } from '../../../stores/screen.js';
+import { settingsStore } from '../../../stores/settings.js';
+import { SETTINGS_LOCKED_MESSAGE, TOKEN_REQUIRED_MESSAGE } from '../errorMessages.js';
 
 const SAVED_TOKEN_MASK = '••••••••••••••••';
 

@@ -1,5 +1,5 @@
 import { html } from 'htm/preact';
-import { Page } from '../../components/Page.js';
+import { Page } from '../../commonComponents/Page.js';
 
 // Static tutorial copy, edit the text in place. Written to the Google developer documentation style guide:
 // second person, sentence-case headings, numbered steps, UI labels in bold exactly as they appear.
