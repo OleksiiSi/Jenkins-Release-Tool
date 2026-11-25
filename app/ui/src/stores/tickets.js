@@ -138,6 +138,13 @@ const TicketModel = createModel((cardUid) => {
     selectedJobsBaseline.value = { ...selectedJobsBaseline.value, [jobName]: { ...job, selectedPromotions } };
   }
 
+  function setPromotionSelectionForJobs(jobNames, promotionName, isSelected) {
+    for (const jobName of jobNames) {
+      const isSelectedNow = selectedJobsBaseline.value[jobName].selectedPromotions.includes(promotionName);
+      if (isSelectedNow !== isSelected) togglePromotionSelection(jobName, promotionName);
+    }
+  }
+
   return {
     // Internal only, unlike ticketId: never shown or sent to Python. It is the Preact key of this ticket's card in the UI.
     get cardUid() { return cardUid; },
@@ -155,6 +162,7 @@ const TicketModel = createModel((cardUid) => {
     setJobParameter,
     setSharedSource,
     togglePromotionSelection,
+    setPromotionSelectionForJobs,
   };
 });
 

@@ -21,6 +21,35 @@ function PromotionRow({ ticket, jobName, availablePromotions, columnPromotions }
   `;
 }
 
+function AllJobsSelectionCheckbox({ ticket, promotion, jobNames }) {
+  const selectedJobs = ticket.selectedJobsWithSharedValues.value;
+  const isPromotionSelected = (jobName) => selectedJobs[jobName].selectedPromotions.includes(promotion);
+  const isSelectedForAllJobs = jobNames.every(isPromotionSelected);
+  const isSelectedForSomeJobs = jobNames.some(isPromotionSelected) && !isSelectedForAllJobs;
+
+  return html`
+    <input type="checkbox" aria-label=${`All jobs: ${promotion}`}
+           checked=${isSelectedForAllJobs} indeterminate=${isSelectedForSomeJobs}
+           onChange=${(event) => ticket.setPromotionSelectionForJobs(jobNames, promotion, event.target.checked)} />
+  `;
+}
+
+function AllJobsSelectionRow({ ticket, selectedJobNames, columnPromotions, jobsConfig }) {
+  return html`
+    <tr class="promotion-all-jobs">
+      <th scope="row">(all)</th>
+      ${columnPromotions.map((promotion) => html`
+        <td key=${promotion}>
+          <${AllJobsSelectionCheckbox}
+            ticket=${ticket}
+            promotion=${promotion}
+            jobNames=${selectedJobNames.filter((jobName) => jobsConfig[jobName].promotions.includes(promotion))} />
+        </td>
+      `)}
+    </tr>
+  `;
+}
+
 function PromotionGrid({ ticket, selectedJobNames, columnPromotions, jobsConfig }) {
   return html`
     <div class="promotion-grid-frame">
@@ -30,6 +59,8 @@ function PromotionGrid({ ticket, selectedJobNames, columnPromotions, jobsConfig 
             <th scope="col">Job</th>
             ${columnPromotions.map((promotion) => html`<th key=${promotion} scope="col">${promotion}</th>`)}
           </tr>
+          <${AllJobsSelectionRow} ticket=${ticket} selectedJobNames=${selectedJobNames}
+                                  columnPromotions=${columnPromotions} jobsConfig=${jobsConfig} />
         </thead>
         <tbody>
           ${selectedJobNames.map((jobName) => html`
