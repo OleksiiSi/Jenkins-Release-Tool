@@ -1,9 +1,10 @@
-[inert] { opacity: .55; }
-
+/* A <fieldset>, so a run can disable every field in it while the page still scrolls. */
 .settings-inner {
     width: var(--page-width);
+    min-width: 0;
     margin: 0 auto;
     padding: 24px 0 60px;
+    border: 0;
 }
 
 .settings-section {
@@ -54,3 +55,4 @@
     cursor: pointer;
 }
 .btn-reset:hover { background: rgba(224,97,107,.1); }
+.btn-reset:disabled { opacity: .45; cursor: not-allowed; background: none; }

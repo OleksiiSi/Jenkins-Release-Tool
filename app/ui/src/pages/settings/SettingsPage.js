@@ -85,9 +85,9 @@ export function SettingsPage() {
   }
 
   const footer = html`
-    <div class="settings-footer" inert=${isLocked}>
-      <button class="btn-reset" onClick=${onResetClicked}>Reset to defaults</button>
-      <button class="btn-save" disabled=${!hasUnsavedChanges} onClick=${onSaveClicked}>Save</button>
+    <div class="settings-footer">
+      <button class="btn-reset" disabled=${isLocked} onClick=${onResetClicked}>Reset to defaults</button>
+      <button class="btn-save" disabled=${isLocked || !hasUnsavedChanges} onClick=${onSaveClicked}>Save</button>
     </div>
   `;
 
@@ -99,8 +99,8 @@ export function SettingsPage() {
                         message="● You have unsaved changes. Press Save to apply them." />
       <${MessageBanner} isVisible=${resultBanner.value !== null} ...${resultBanner.value} />
 
-      <div class="page-content settings-view-inner-scroll" inert=${isLocked}>
-        <div class="settings-inner">
+      <div class="page-content settings-view-inner-scroll">
+        <fieldset class="settings-inner" disabled=${isLocked}>
 
           <div class="settings-section">
             <h3>Jenkins</h3>
@@ -146,7 +146,7 @@ export function SettingsPage() {
                           })} />
           </div>
 
-        </div>
+        </fieldset>
       </div>
     <//>
   `;
