@@ -1,11 +1,8 @@
 import { html } from 'htm/preact';
 import { Grid } from '@/commonComponents/Grid.js';
+import { Spinner } from '@/commonComponents/Spinner.js';
 import { runStore } from '@/stores/run.js';
 import { TicketSection } from './TicketSection.js';
-
-function Spinner() {
-  return html`<span class="spinner" aria-hidden="true"></span>`;
-}
 
 function StatusCell({ styleType, sign = null, children }) {
   return html`

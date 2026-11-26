@@ -14,6 +14,12 @@ const RunModel = createModel(() => {
           .map((ticket) => [ticket.runUid.value, ticketStateOf(runStatus.value.tickets[ticket.runUid.value])])
   ));
 
+  // Drafts, and submitted tickets whose run has finished. Not while a ticket is only being sent: Run all may still
+  // start its run.
+  const removableTickets = computed(() => new Set(ticketsStore.ticketList.value.filter((ticket) =>
+      !ticket.isReadOnly.value || ['done', 'failed'].includes(ticketStates.value[ticket.runUid.value])
+  )));
+
   function ticketStateOf({ isFinished, jobs }) {
     if (!isFinished) return Object.values(jobs).every((job) => job.status === 'sent') ? 'sent' : 'running';
 
@@ -106,6 +112,7 @@ const RunModel = createModel(() => {
     isRunInProgress: computed(() => isRunInProgress.value),
     runStatus: computed(() => runStatus.value),
     ticketStates,
+    removableTickets,
     syncWithRunner,
     runAll,
   };

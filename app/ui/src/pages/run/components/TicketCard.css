@@ -6,6 +6,15 @@
 }
 .ticket-card.expanded { border-color: var(--accent-dim); }
 
+/* A submitted card's left edge has its pill's color; a finished one gets the grey border back, but keeps the edge. */
+.ticket-card.submitted { border-left-width: 4px; }
+.ticket-card.state-done,
+.ticket-card.state-failed { border-color: var(--border); }
+.ticket-card.state-sent,
+.ticket-card.state-running { border-left-color: var(--accent); }
+.ticket-card.state-done { border-left-color: var(--ok); }
+.ticket-card.state-failed { border-left-color: var(--fail); }
+
 .ticket-card-head {
     display: flex;
     align-items: center;
@@ -27,6 +36,21 @@
 .ticket-id-input:disabled { background: none; border-color: transparent; color: var(--text); padding-left: 0; }
 .ticket-head-right { display: flex; align-items: center; gap: 10px; }
 .ticket-summary { font-size: 12px; color: var(--text-dim); }
+
+.ticket-pill {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    border-radius: 10px;
+    padding: 2px 9px;
+    border: 1px solid;
+    white-space: nowrap;
+}
+.ticket-pill.sent,
+.ticket-pill.running { color: var(--accent); border-color: var(--accent-dim); background: rgba(91,140,255,.15); }
+.ticket-pill.done { color: var(--ok); border-color: rgba(76,175,125,.45); background: rgba(76,175,125,.12); }
+.ticket-pill.failed { color: var(--fail); border-color: rgba(224,97,107,.45); background: rgba(224,97,107,.12); }
 .ticket-card.expanded > .ticket-card-head .chevron { transform: rotate(90deg); }
 
 .ticket-body {

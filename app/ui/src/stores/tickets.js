@@ -175,7 +175,7 @@ const TicketModel = createModel((cardUid) => {
     ticketId: computed(() => ticketId.value),
     runUid: computed(() => runUid.value),
     isSubmitted: computed(() => runUid.value !== null),
-    isLocked: computed(() => isSending.value || runUid.value !== null),
+    isReadOnly: computed(() => isSending.value || runUid.value !== null),
     isCardExpanded: computed(() => isCardExpanded.value),
     isJobSectionExpanded: computed(() => isJobSectionExpanded.value),
     isPromotionSectionExpanded: computed(() => isPromotionSectionExpanded.value),
@@ -203,7 +203,7 @@ const TicketListModel = createModel(() => {
   // Never reused (not even after remove or clear), so a card keeps its identity when a neighbour is removed.
   let nextCardUid = 1;
 
-  const draftList = computed(() => ticketList.value.filter((ticket) => !ticket.isLocked.value));
+  const draftList = computed(() => ticketList.value.filter((ticket) => !ticket.isReadOnly.value));
 
   function addTicket() {
     ticketList.value = [...ticketList.value, new TicketModel(nextCardUid++)];

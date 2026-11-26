@@ -38,20 +38,6 @@ body {
 }
 
 /* ---------- Shared by 2+ components ---------- */
-/* An "in progress" sign: takes the color of its text and stays sharp at any scaling. */
-.spinner {
-    display: inline-block;
-    width: 11px;
-    height: 11px;
-    vertical-align: -1px;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
-
 .icon-btn {
     background: none;
     border: none;
@@ -62,6 +48,7 @@ body {
     border-radius: 4px;
 }
 .icon-btn:hover { color: var(--fail); background: rgba(224,97,107,.12); }
+.icon-btn:disabled { opacity: .3; cursor: not-allowed; background: none; color: var(--text-dim); }
 
 .settings-input {
     width: 100%;
