@@ -1,4 +1,6 @@
+import threading
 import time
+import uuid
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from typing import Callable
 
@@ -12,6 +14,7 @@ from core.models import (
     PromotionResult,
     PromotionStatus,
     TicketEnvRequest,
+    TicketRunResult,
 )
 from core.models.run_context import RunContext
 
@@ -20,67 +23,114 @@ class Runner:
     def __init__(self, context: RunContext):
         self.context = context
         self._executor = ThreadPoolExecutor(max_workers=MAX_WORKERS)
-        self._active_futures: list[Future] = []
+        self._ticket_results: dict[str, TicketRunResult] = {}  # by run key; ticket IDs can repeat
+        # Guards the dict above and every result in it: workers write while the UI's threads read.
+        self._lock = threading.Lock()
 
     @property
     def is_in_progress(self) -> bool:
-        return not all(future.done() for future in self._active_futures)
+        with self._lock:
+            return not all(ticket_result.is_finished for ticket_result in self._ticket_results.values())
 
-    def start(self, tickets: list[TicketEnvRequest]) -> None:
+    def start(self, tickets: list[TicketEnvRequest]) -> list[str]:
         self.context.log_buffer.append(
             f"[System][Run Execution][Run All] Run started for tickets: {', '.join(ticket.ticket_id for ticket in tickets)}",
             LogLevel.INFO,
         )
 
-        all_new_futures: list[Future] = []
+        new_ticket_results = {uuid.uuid4().hex: self._create_ticket_result(ticket) for ticket in tickets}
 
-        for ticket in tickets:
-            ticket_futures: list[Future] = []
-            ticket_job_names: list[str] = []
+        # Registered before anything runs, so the run counts as in progress and is readable from the start.
+        with self._lock:
+            self._ticket_results.update(new_ticket_results)
 
-            for job in ticket.jobs:
-                future = self._executor.submit(self._run_job, ticket, job)
-                ticket_futures.append(future)
-                ticket_job_names.append(job.job_name)
-                all_new_futures.append(future)
+        for ticket, ticket_result in zip(tickets, new_ticket_results.values()):
+            ticket_futures = [
+                self._executor.submit(self._run_job, ticket, job, job_result)
+                for job, job_result in zip(ticket.jobs, ticket_result.jobs)
+            ]
+            self._executor.submit(self._log_ticket_finished, ticket_result, ticket_futures)
 
-            self._executor.submit(self._log_ticket_finished, ticket, ticket_futures, ticket_job_names)
+        return list(new_ticket_results)
 
-        self._track_new_futures(all_new_futures)
+    @property
+    def run_status(self) -> dict:
+        with self._lock:
+            tickets = {
+                run_key: {
+                    "is_finished": ticket_result.is_finished,
+                    "jobs": {job.job_name: self._job_status(job) for job in ticket_result.jobs},
+                }
+                for run_key, ticket_result in self._ticket_results.items()
+            }
 
-    def _track_new_futures(self, new_futures: list[Future]) -> None:
-        still_running_futures = [future for future in self._active_futures if not future.done()]
-        self._active_futures = still_running_futures + new_futures
+        return {"max_attempts": self.context.max_retries + 1, "tickets": tickets}
 
-    def _log_ticket_finished(self, ticket: TicketEnvRequest, futures: list[Future], job_names: list[str]) -> None:
-        wait(futures)
+    @staticmethod
+    def _job_status(job_result: JobRunResult) -> dict:
+        return {
+            "status": job_result.status.value,
+            "build_number": job_result.build_number,
+            "attempt": job_result.retry_count + 1,
+            "promotions": {
+                promo.promotion_name: {"status": promo.status.value, "attempt": promo.retry_count + 1}
+                for promo in job_result.promotions
+            },
+        }
 
+    @staticmethod
+    def _create_ticket_result(ticket: TicketEnvRequest) -> TicketRunResult:
+        return TicketRunResult(
+            ticket_id=ticket.ticket_id,
+            jobs=[
+                JobRunResult(
+                    ticket_id=ticket.ticket_id,
+                    job_name=job.job_name,
+                    promotions=[PromotionResult(promotion_name) for promotion_name in job.promotions],
+                )
+                for job in ticket.jobs
+            ],
+        )
+
+    def _log_ticket_finished(self, ticket_result: TicketRunResult, futures: list[Future]) -> None:
         succeeded = 0
         failed = 0
 
-        for future, job_name in zip(futures, job_names):
-            exc = future.exception()
+        try:
+            wait(futures)
 
-            if exc is not None:
-                failed += 1
-                self.context.log_buffer.append(
-                    f"[{ticket.ticket_id}][{job_name}][System] Unexpected error - job did not complete: {exc}",
-                    LogLevel.FAILURE,
+            for future, job_result in zip(futures, ticket_result.jobs):
+                exception = future.exception()
+
+                if exception is not None:
+                    failed += 1
+
+                    with self._lock:
+                        job_result.status = BuildStatus.FAILED
+
+                    self.context.log_buffer.append(
+                        f"[{ticket_result.ticket_id}][{job_result.job_name}][System] "
+                        f"Unexpected error - job did not complete: {exception}",
+                        LogLevel.FAILURE,
+                    )
+
+                    continue
+
+                job_fully_succeeded = job_result.status == BuildStatus.SUCCESS and all(
+                    promo.status == PromotionStatus.SUCCESS for promo in job_result.promotions
                 )
-                continue
 
-            job_result = future.result()
-            job_fully_succeeded = job_result.status == BuildStatus.SUCCESS and all(
-                promo.status == PromotionStatus.SUCCESS for promo in job_result.promotions
-            )
+                if job_fully_succeeded:
+                    succeeded += 1
+                else:
+                    failed += 1
 
-            if job_fully_succeeded:
-                succeeded += 1
-            else:
-                failed += 1
+        finally:
+            with self._lock:
+                ticket_result.is_finished = True
 
         self.context.log_buffer.append(
-            f"[{ticket.ticket_id}][System] Ticket finished: {succeeded} succeeded, {failed} failed "
+            f"[{ticket_result.ticket_id}][System] Ticket finished: {succeeded} succeeded, {failed} failed "
             f"({len(futures)} jobs)",
             LogLevel.INFO,
         )
@@ -93,53 +143,53 @@ class Runner:
                 f"[{ticket_id}][{tag}][Notify] Teams notification failed: {teams_failure_detail}", LogLevel.FAILURE
             )
 
-    def _run_job(self, ticket: TicketEnvRequest, job: JobRequest) -> JobRunResult:
-        job_result = self._build_with_retries(ticket, job)
+    def _run_job(self, ticket: TicketEnvRequest, job: JobRequest, job_result: JobRunResult) -> None:
+        self._build_with_retries(ticket, job, job_result)
 
         if job_result.status != BuildStatus.SUCCESS:
-            return job_result
+            return
 
-        if not job.promotions:
+        if not job_result.promotions:
             self.context.log_buffer.append(
                 f"[{ticket.ticket_id}][{job_result.tag}][Promote] No promotions selected - skipping promotion",
                 LogLevel.INFO,
             )
-            return job_result
+            return
 
         promotion_futures = [
-            self._executor.submit(self._promote_with_retries, job_result, promotion_name)
-            for promotion_name in job.promotions
+            self._executor.submit(self._run_promotion, job_result, promotion)
+            for promotion in job_result.promotions
         ]
 
         wait(promotion_futures)
 
-        for promotion_name, future in zip(job.promotions, promotion_futures):
-            future_exception = future.exception()
-
-            if future_exception is None:
-                job_result.promotions.append(future.result())
-                continue
+    def _run_promotion(self, job_result: JobRunResult, promo: PromotionResult) -> None:
+        # Caught here, not after _run_job's wait(), so a crashed promotion shows as failed at once.
+        try:
+            self._promote_with_retries(job_result, promo)
+        except Exception as exception:
+            with self._lock:
+                promo.status = PromotionStatus.FAILED
 
             self.context.log_buffer.append(
-                f"[{ticket.ticket_id}][{job_result.tag}][Promote] Promotion to {promotion_name} - unexpected error: {future_exception}",
+                f"[{job_result.ticket_id}][{job_result.tag}][Promote] Promotion to {promo.promotion_name} - "
+                f"unexpected error: {exception}",
                 LogLevel.FAILURE,
             )
-            job_result.promotions.append(PromotionResult(promotion_name, status=PromotionStatus.FAILED))
 
-        return job_result
-
-    def _build_with_retries(self, ticket: TicketEnvRequest, job: JobRequest) -> JobRunResult:
-        job_run_result = JobRunResult(ticket_id=ticket.ticket_id, job_name=job.job_name)
-
+    def _build_with_retries(self, ticket: TicketEnvRequest, job: JobRequest, job_result: JobRunResult) -> None:
         def on_build_number_resolved(build_number: int) -> None:
-            job_run_result.build_number = build_number
+            with self._lock:
+                job_result.build_number = build_number
             self.context.log_buffer.append(
-                f"[{ticket.ticket_id}][{job_run_result.tag}][Build] Build number assigned", LogLevel.INFO
+                f"[{ticket.ticket_id}][{job_result.tag}][Build] Build number assigned", LogLevel.INFO
             )
 
         for attempt_num in range(self.context.max_retries + 1):
-            job_run_result.status = BuildStatus.BUILDING
-            job_run_result.retry_count = attempt_num
+            with self._lock:
+                job_result.status = BuildStatus.BUILDING
+                job_result.retry_count = attempt_num
+                job_result.build_number = None  # the failed attempt's number isn't this attempt's
 
             params_text = ", ".join(f"{name}={value}" for name, value in job.parameters.items())
             message = f"Build triggered, {params_text}" if params_text else "Build triggered"
@@ -149,8 +199,9 @@ class Runner:
             )
 
             success, build_number, error_detail = self._run_single_build(job, on_build_number_resolved)
-            job_run_result.build_number = build_number
-            tag = job_run_result.tag
+            with self._lock:
+                job_result.build_number = build_number
+            tag = job_result.tag
 
             if error_detail:
                 self.context.log_buffer.append(
@@ -158,7 +209,8 @@ class Runner:
                 )
 
             if success and isinstance(build_number, int):
-                job_run_result.status = BuildStatus.SUCCESS
+                with self._lock:
+                    job_result.status = BuildStatus.SUCCESS
                 self.context.log_buffer.append(f"[{ticket.ticket_id}][{tag}][Build] SUCCESS", LogLevel.SUCCESS)
 
                 self._notify(
@@ -168,7 +220,7 @@ class Runner:
                     tag,
                 )
 
-                return job_run_result
+                return
 
             if attempt_num < self.context.max_retries:
                 self.context.log_buffer.append(
@@ -182,16 +234,15 @@ class Runner:
                     LogLevel.FAILURE
                 )
 
-        job_run_result.status = BuildStatus.FAILED
+        with self._lock:
+            job_result.status = BuildStatus.FAILED
 
         self._notify(
             f"[{ticket.ticket_id}] {job.job_name} build failed",
             f"Build failed after {self.context.max_retries} retries.",
             ticket.ticket_id,
-            job_run_result.tag,
+            job_result.tag,
         )
-
-        return job_run_result
 
     def _run_single_build(
         self, job: JobRequest, on_build_number_resolved: Callable[[int], None]
@@ -217,71 +268,74 @@ class Runner:
         except Exception as exc:
             return False, build_number, str(exc)
 
-    def _promote_with_retries(self, result: JobRunResult, promotion_name: str) -> PromotionResult:
-        assert result.build_number is not None, "a SUCCESS build must have a resolved build_number"
-        build_number = result.build_number
+    def _promote_with_retries(self, job_result: JobRunResult, promo: PromotionResult) -> None:
+        assert job_result.build_number is not None, "a SUCCESS build must have a resolved build_number"
+        build_number = job_result.build_number
 
-        promo = PromotionResult(promotion_name=promotion_name)
-        tag = result.tag
+        promotion_name = promo.promotion_name
+        tag = job_result.tag
 
-        if self.context.jenkins_client.promotion_exists(result.job_name, build_number, promotion_name):
+        if self.context.jenkins_client.promotion_exists(job_result.job_name, build_number, promotion_name):
             self.context.log_buffer.append(
-                f"[{result.ticket_id}][{tag}][Promote] Promotion to {promotion_name} already exists - redoing it",
+                f"[{job_result.ticket_id}][{tag}][Promote] Promotion to {promotion_name} already exists - redoing it",
                 LogLevel.WARNING,
             )
 
         for attempt in range(self.context.max_retries + 1):
-            promo.status = PromotionStatus.PROMOTING
-            promo.retry_count = attempt
+            with self._lock:
+                promo.status = PromotionStatus.PROMOTING
+                promo.retry_count = attempt
 
             self.context.log_buffer.append(
-                f"[{result.ticket_id}][{tag}][Promote] Promotion to {promotion_name} triggered", LogLevel.INFO
+                f"[{job_result.ticket_id}][{tag}][Promote] Promotion to {promotion_name} triggered", LogLevel.INFO
             )
 
-            success, error_detail = self._run_single_promotion(result.job_name, build_number, promotion_name)
+            success, error_detail = self._run_single_promotion(job_result.job_name, build_number, promotion_name)
 
             if error_detail:
                 self.context.log_buffer.append(
-                    f"[{result.ticket_id}][{tag}][Promote] ERROR: {error_detail}", LogLevel.FAILURE
+                    f"[{job_result.ticket_id}][{tag}][Promote] ERROR: {error_detail}", LogLevel.FAILURE
                 )
 
             if success:
-                promo.status = PromotionStatus.SUCCESS
+                with self._lock:
+                    promo.status = PromotionStatus.SUCCESS
 
                 self.context.log_buffer.append(
-                    f"[{result.ticket_id}][{tag}][Promote] Promote to {promotion_name} - SUCCESS", LogLevel.SUCCESS
+                    f"[{job_result.ticket_id}][{tag}][Promote] Promote to {promotion_name} - SUCCESS",
+                    LogLevel.SUCCESS,
                 )
 
                 self._notify(
-                    f"[{result.ticket_id}] {result.job_name} promoted to {promotion_name}",
+                    f"[{job_result.ticket_id}] {job_result.job_name} promoted to {promotion_name}",
                     f"Build #{build_number} promoted to {promotion_name}.",
-                    result.ticket_id,
+                    job_result.ticket_id,
                     tag,
                 )
 
-                return promo
+                return
 
             if attempt < self.context.max_retries:
                 self.context.log_buffer.append(
-                    f"[{result.ticket_id}][{tag}][Promote] Promote to {promotion_name} - FAILURE, "
+                    f"[{job_result.ticket_id}][{tag}][Promote] Promote to {promotion_name} - FAILURE, "
                     f"retry {attempt + 1}/{self.context.max_retries}",
                     LogLevel.FAILURE,
                 )
             else:
                 self.context.log_buffer.append(
-                    f"[{result.ticket_id}][{tag}][Promote] Promote to {promotion_name} - FAILURE, retries exhausted",
+                    f"[{job_result.ticket_id}][{tag}][Promote] Promote to {promotion_name} - FAILURE, "
+                    f"retries exhausted",
                     LogLevel.FAILURE,
                 )
 
-        promo.status = PromotionStatus.FAILED
+        with self._lock:
+            promo.status = PromotionStatus.FAILED
         self._notify(
-            f"[{result.ticket_id}] {result.job_name} promotion to {promotion_name} failed",
+            f"[{job_result.ticket_id}] {job_result.job_name} promotion to {promotion_name} failed",
             f"Promotion of build #{build_number} to {promotion_name} failed after {self.context.max_retries} retries.",
-            result.ticket_id,
+            job_result.ticket_id,
             tag,
         )
-
-        return promo
 
     def _run_single_promotion(self, job_name: str, build_number: int, promotion_name: str) -> tuple[bool, str | None]:
         try:

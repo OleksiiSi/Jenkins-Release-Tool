@@ -11,6 +11,7 @@ from core.models.types import (
     PromotionStatus,
     SettingsStatus,
     TicketEnvRequest,
+    TicketRunResult,
     ValidationResult,
 )
 
@@ -27,5 +28,6 @@ __all__ = [
     "PromotionStatus",
     "SettingsStatus",
     "TicketEnvRequest",
+    "TicketRunResult",
     "ValidationResult",
 ]

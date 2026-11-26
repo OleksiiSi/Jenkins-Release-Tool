@@ -149,8 +149,8 @@ class JobRunResult:
     :ivar status: Current state of the build.
     :ivar retry_count: Number of retries attempted so far (0 on the first
         attempt).
-    :ivar promotions: One entry per promotion run on this build;
-        populated only after the build itself succeeds.
+    :ivar promotions: One entry per promotion selected for this job; each
+        stays PENDING unless the build itself succeeds.
     """
 
     ticket_id: str
@@ -165,6 +165,20 @@ class JobRunResult:
         """Log-line identity for this job: job_name, plus the build number
         once one's been resolved."""
         return f"{self.job_name} - #{self.build_number}" if self.build_number is not None else self.job_name
+
+
+@dataclass
+class TicketRunResult:
+    """One submitted ticket's results, updated in place while it runs.
+
+    :ivar ticket_id: The TicketEnvRequest.ticket_id it was submitted as.
+    :ivar jobs: One entry per job of the ticket.
+    :ivar is_finished: True once every job and promotion of it has stopped.
+    """
+
+    ticket_id: str
+    jobs: list[JobRunResult]
+    is_finished: bool = False
 
 
 # --- Validation ---
