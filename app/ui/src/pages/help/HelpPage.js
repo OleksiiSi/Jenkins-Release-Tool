@@ -15,15 +15,16 @@ export function HelpPage() {
                           <li><a href="#help-settings">Enter your settings</a></li>
                       </ul>
                   </li>
-                  <li><a href="#help-configure">Configure jobs and environments</a>
+                  <li><a href="#help-jobs">Add jobs and promotions</a>
                       <ul>
-                          <li><a href="#help-general">Add general parameters and environments</a></li>
-                          <li><a href="#help-job-specific">Add jobs</a></li>
+                          <li><a href="#help-add-jobs">Add jobs from Jenkins</a></li>
+                          <li><a href="#help-jobs-list">Review and remove jobs</a></li>
                       </ul>
                   </li>
                   <li><a href="#help-run">Run builds and promotions</a>
                       <ul>
                           <li><a href="#help-tickets">Add tickets and run them</a></li>
+                          <li><a href="#help-status">Follow a run on its ticket</a></li>
                           <li><a href="#help-during-run">Build and promotion flow</a></li>
                           <li><a href="#help-log">Follow the log</a></li>
                           <li><a href="#help-close">Close or exit the app</a></li>
@@ -35,7 +36,7 @@ export function HelpPage() {
           <div class="help-content">
               <article class="help-inner">
                   <h2>Release Tool help</h2>
-                  <p>Release Tool builds your Jenkins jobs for one or more tickets at once and promotes the builds to your test environments. This page explains how to set up the app, configure your jobs and environments, and run builds and promotions.</p>
+                  <p>Release Tool builds your Jenkins jobs for one or more tickets at once and promotes the builds to your test environments. This page explains how to set up the app, add your jobs and promotions, and run builds and promotions.</p>
 
                   <!-- ===== Set up Release Tool ===== -->
                   <h3 id="help-setup">Set up Release Tool</h3>
@@ -78,87 +79,102 @@ export function HelpPage() {
                               <li>If you don't use Teams, delete the example address so that the field is empty.</li>
                           </ul>
                       </li>
+                      <li>Click <strong>Save</strong>. Release Tool applies your settings right away, without a restart.</li>
                       <li>If a token is already saved, click <strong>Change</strong>.</li>
-                      <li>In the <strong>Jenkins API token</strong> field, paste your token, and then click <strong>Save token</strong>.</li>
-                      <li>Click <strong>Save</strong>, and then in the <strong>Restart required</strong> dialog, click <strong>Restart</strong>. Release Tool restarts and starts using your new settings and token.</li>
+                      <li>In the <strong>Jenkins API token</strong> field, paste your token, and then click <strong>Save token</strong>. Release Tool checks the token with Jenkins right away, and a banner shows whether Jenkins accepted it.</li>
                       <li>In the title bar, check the dots next to <strong>Jenkins</strong> and <strong>Teams</strong>. A green dot means that the connection works, and a red dot means that it failed.</li>
                   </ol>
                   <aside class="help-note"><strong>Note:</strong> If you leave the <strong>MS Teams webhook URL</strong> field empty, then the Teams dot stays red. This is expected, and your runs still work.</aside>
+                  <p>Until you click <strong>Save</strong>, a banner and a dot next to <strong>Settings</strong> in the title bar remind you of your unsaved changes. Saving your settings or your token clears every ticket on the main screen, so if there are tickets, Release Tool asks you first. To go back to the factory settings, click <strong>Reset to defaults</strong>, and then click <strong>Reset</strong>.</p>
+                  <p>While builds or promotions are running, the <strong>Settings</strong> page is locked. You can still read your settings, and you can change them again when the run finishes.</p>
 
-                  <!-- ===== Configure jobs and environments ===== -->
-                  <h3 id="help-configure">Configure jobs and environments</h3>
-                  <p>Release Tool can build only the jobs and promote only to the environments that you add in the <strong>Jobs Config</strong> section of the <strong>Settings</strong> page. Enter every job, parameter, and promotion process name exactly as it appears in Jenkins, including uppercase and lowercase letters.</p>
-                  <p>When you first open the <strong>Settings</strong> page, the <strong>Jobs Config</strong> section contains example rows whose names start with <code>REPLACE_WITH_</code>. Rename each one to match Jenkins. To remove an example row, click its <strong>✕</strong>.</p>
+                  <!-- ===== Add jobs and promotions ===== -->
+                  <h3 id="help-jobs">Add jobs and promotions</h3>
+                  <p>Release Tool can build only the jobs in the <strong>Jobs</strong> section of the <strong>Settings</strong> page, and promote a build only with the promotions that you add for its job. You add both from Jenkins, so their names and parameters always match Jenkins.</p>
 
-                  <h4 id="help-general">Add general parameters and environments</h4>
-                  <p>Use the <strong>General</strong> section for parameters and environments that all your jobs share. Every ticket shows them once, and Release Tool applies them to every job that you select on that ticket.</p>
-                  <p>Each parameter row has the following fields:</p>
-                  <dl>
-                      <dt>Parameter name</dt>
-                      <dd>The name of the build parameter in Jenkins, such as <code>BRANCH</code>.</dd>
-                      <dt>Type</dt>
-                      <dd>How you enter the value on a ticket: <strong>string</strong> for text, <strong>boolean</strong> for a checkbox, or <strong>dropdown</strong> for a list of options.</dd>
-                      <dt>Options</dt>
-                      <dd>For a <strong>dropdown</strong> parameter only, the values to choose from, separated by commas.</dd>
-                      <dt>unique</dt>
-                      <dd>Select this checkbox if every ticket in a run must use a different value, such as a branch name.</dd>
-                  </dl>
-                  <p>Each environment row has the following fields:</p>
-                  <dl>
-                      <dt>Environment</dt>
-                      <dd>The name that you see on tickets, such as <code>QA16</code>.</dd>
-                      <dt>Promotion process name</dt>
-                      <dd>The name of the Jenkins promotion process that promotes builds to this environment, which can differ from the environment name.</dd>
-                  </dl>
-                  <p>To add a general parameter or environment, do the following:</p>
+                  <h4 id="help-add-jobs">Add jobs from Jenkins</h4>
+                  <p>Before you add jobs, save your <strong>Base URL</strong>, <strong>Username</strong>, and API token. While a changed URL or username isn't saved yet, <strong>Add job or promotion</strong> isn't available. To add jobs, do the following:</p>
                   <ol>
                       <li>In the title bar, click <strong>Settings</strong>.</li>
-                      <li>In the <strong>Jobs Config</strong> section, under <strong>General</strong>, click <strong>Add parameter</strong> or <strong>Add environment</strong>.</li>
-                      <li>Fill in the new row.</li>
-                      <li>Click <strong>Save</strong>, and then click <strong>Restart</strong>.</li>
+                      <li>In the <strong>Jobs</strong> section, click <strong>Add job or promotion</strong>. The <strong>Add jobs and promotions from Jenkins</strong> window lists the jobs on your Jenkins server.</li>
+                      <li>Optional: To find a job, type part of its name in the <strong>Search jobs</strong> field.</li>
+                      <li>Do one of the following:
+                          <ul>
+                              <li>To add a job with all of its promotions, select the checkbox next to the job.</li>
+                              <li>To add only some promotions of a job, click the job's name, and then select the promotions.</li>
+                          </ul>
+                      </li>
+                      <li>Click <strong>Add selected</strong>.</li>
+                      <li>Click <strong>Save</strong>.</li>
                   </ol>
+                  <p>A job or promotion that's already in your list shows <strong>Already used</strong>. A job that shows <strong>No promotions</strong> can be built but not promoted. If a job has parameters that Release Tool doesn't support, the job lists them, and Jenkins uses their default values. If the jobs can't be loaded, the window says so: click <strong>Open the Log</strong> to see why, or click <strong>Refresh</strong> to try again.</p>
 
-                  <h4 id="help-job-specific">Add jobs</h4>
-                  <p>Use the <strong>Job Specific</strong> section to add the Jenkins jobs that you want to build. A ticket shows the parameters and environments of a job only when you select that job.</p>
-                  <p>To add a job, do the following:</p>
-                  <ol>
-                      <li>In the title bar, click <strong>Settings</strong>.</li>
-                      <li>In the <strong>Jobs Config</strong> section, under <strong>Job Specific</strong>, click <strong>Add job</strong>.</li>
-                      <li>In the <strong>Job name</strong> field, enter the name of the Jenkins job.</li>
-                      <li>Optional: To add a parameter that only this job uses, in the job card, click <strong>Add parameter</strong>, and then fill in the row the same way as for a general parameter.</li>
-                      <li>Optional: To add an environment that only this job can be promoted to, in the job card, click <strong>Add environment</strong>, and then fill in the row.</li>
-                      <li>Click <strong>Save</strong>, and then click <strong>Restart</strong>.</li>
-                  </ol>
-                  <p>The <strong>unique</strong> checkbox is available only for general parameters. To remove a job, parameter, or environment, click its <strong>✕</strong>.</p>
+                  <h4 id="help-jobs-list">Review and remove jobs</h4>
+                  <p>The <strong>Jobs</strong> section lists each job with its parameters and promotions. To see the default value and the options of a parameter, point to it.</p>
+                  <ul>
+                      <li>To remove a promotion, click the <strong>✕</strong> next to it.</li>
+                      <li>To remove a job, click the <strong>✕</strong> at the end of its row, and then click <strong>Delete</strong>.</li>
+                  </ul>
+                  <p>Removals take effect when you click <strong>Save</strong>. To add a removed job or promotion back, use <strong>Add job or promotion</strong> again.</p>
 
                   <!-- ===== Run builds and promotions ===== -->
                   <h3 id="help-run">Run builds and promotions</h3>
-                  <p>A ticket is one piece of work, such as a bug fix or a feature, that you want to build and promote. In one run, Release Tool builds the selected jobs of every ticket at the same time, and then promotes each successful build to the selected environments.</p>
+                  <p>A ticket is one piece of work, such as a bug fix or a feature, that you want to build and promote. In one run, Release Tool builds the selected jobs of every ticket at the same time, and then promotes each successful build with its selected promotions.</p>
 
                   <h4 id="help-tickets">Add tickets and run them</h4>
                   <p>To start a run, do the following:</p>
                   <ol>
                       <li>On the main screen, click <strong>Add ticket</strong>.</li>
-                      <li>In the ticket header, enter the ticket ID, such as <code>ID-001</code>.</li>
-                      <li>Under <strong>General parameters</strong>, enter a value for every parameter.</li>
-                      <li>Optional: Under <strong>General environments</strong>, select the environments to promote every selected job to.</li>
-                      <li>Under <strong>Jobs</strong>, select the jobs to build.</li>
-                      <li>For each selected job that has its own parameters, under <strong>Parameters</strong>, enter a value for every parameter.</li>
-                      <li>Optional: For each selected job that has its own environments, under <strong>Environments</strong>, select the environments to promote only that job to.</li>
-                      <li>Optional: To add more tickets, repeat steps 1 through 7.</li>
+                      <li>In the ticket header, enter the ticket ID, such as <code>ID-001</code>. If you leave the ID empty, the ticket runs under the name that the field shows, such as <code>Ticket 2</code>.</li>
+                      <li>In the <strong>1 · Jobs</strong> section, click the <strong>Search and add jobs</strong> field, and then select the jobs to build.</li>
+                      <li>In the jobs grid, check the value of every parameter. The values start with the defaults from Jenkins.</li>
+                      <li>In the <strong>2 · Promotions</strong> section, select the promotions for each job. To select or clear a promotion for every job at once, use the <strong>(all)</strong> row.</li>
+                      <li>Optional: To add more tickets, repeat steps 1 through 5.</li>
                       <li>Click <strong>Run all</strong>.</li>
                   </ol>
-                  <p>To collapse or expand a ticket, click its header. To remove a ticket, in its header, click <strong>✕</strong>.</p>
+                  <p>If two or more jobs of a ticket have the same parameter, such as <code>branch</code>, they can share one value. Next to the value of one job, click <strong>same for all</strong>, and the other jobs follow that value. To give each job its own value again, click <strong>same for all</strong> again. In both grids, <strong>n/a</strong> means that the job doesn't have that parameter or promotion.</p>
+                  <p>To collapse or expand a ticket, click its header. To collapse or expand a section of a ticket, click the section title. To remove a ticket that hasn't run, in its header, click <strong>✕</strong>, and then click <strong>Remove</strong>.</p>
                   <p>Before the run starts, Release Tool checks the following:</p>
                   <ul>
                       <li>Every ticket has at least one job selected.</li>
-                      <li>Every parameter has a value.</li>
-                      <li>Every parameter with the <strong>unique</strong> checkbox selected has a different value on each ticket.</li>
                       <li>Your API token is saved.</li>
                       <li>Release Tool can connect to Jenkins.</li>
                   </ul>
                   <p>If a check fails, then a banner lists the problems. Fix them, and then click <strong>Run all</strong> again. If the banner says that the API token isn't set, click <strong>Open settings</strong> and follow the steps in the <a href="#help-settings">Enter your settings</a> section of this page.</p>
-                  <p>When the run starts, the ticket list clears and <strong>Running</strong> appears next to <strong>Run all</strong>. When every build and promotion finishes, the status changes back to <strong>Ready to run</strong>.</p>
+                  <p><strong>Run all</strong> counts only the new tickets, which haven't run yet, and it isn't available when there are none. You can add and run new tickets while other tickets are still running.</p>
+
+                  <h4 id="help-status">Follow a run on its ticket</h4>
+                  <p>When a run starts, its tickets stay on the main screen and become read-only. Their <strong>1 · Jobs</strong> and <strong>2 · Promotions</strong> sections collapse, and a <strong>3 · Status</strong> section shows every build and promotion. <strong>Running…</strong> appears next to <strong>Run all</strong>, and when every build and promotion has finished, it changes back to <strong>Ready to run</strong>.</p>
+                  <p>The label in the ticket header, and the color of the ticket's left edge, show the state of the whole ticket:</p>
+                  <dl>
+                      <dt>Sent</dt>
+                      <dd>Release Tool has started the run but hasn't heard back yet.</dd>
+                      <dt>Running</dt>
+                      <dd>At least one build or promotion is still in progress.</dd>
+                      <dt>Done</dt>
+                      <dd>Every build and promotion succeeded.</dd>
+                      <dt>Failed</dt>
+                      <dd>At least one build or promotion failed after all of its retries.</dd>
+                  </dl>
+                  <p>The <strong>3 · Status</strong> section has a row for each job, with its build and its promotions:</p>
+                  <dl>
+                      <dt>sent</dt>
+                      <dd>The run has started, and Release Tool hasn't heard back yet.</dd>
+                      <dt>waiting</dt>
+                      <dd>The build or promotion hasn't started yet.</dd>
+                      <dt>building, promoting</dt>
+                      <dd>The build or promotion is in progress. If it shows <strong>attempt 2 of 3</strong>, then an earlier attempt failed and Release Tool is retrying.</dd>
+                      <dt>✓</dt>
+                      <dd>The build or promotion succeeded.</dd>
+                      <dt>✗</dt>
+                      <dd>The build or promotion failed after all of its retries. <strong>✗ failed</strong> without a build number means that Jenkins didn't start the build at all.</dd>
+                      <dt>skipped</dt>
+                      <dd>The build failed, so the promotion didn't run.</dd>
+                      <dt>—</dt>
+                      <dd>The job doesn't have this promotion selected.</dd>
+                  </dl>
+                  <p>To open a build in Jenkins, click its build number, such as <strong>#103</strong>. The build opens in your browser.</p>
+                  <p>You can remove a ticket when its run has finished: in its header, click <strong>✕</strong>, and then click <strong>Remove</strong>. While the ticket runs, <strong>✕</strong> isn't available.</p>
 
                   <h4 id="help-during-run">Build and promotion flow</h4>
                   <p>For every selected job on every ticket, Release Tool does the following:</p>
@@ -166,13 +182,13 @@ export function HelpPage() {
                       <li>Starts a Jenkins build with the parameter values from the ticket.</li>
                       <li>Checks the build status once per poll interval until the build finishes.</li>
                       <li>If the build fails, starts it again, up to the number of times in <strong>Max retries</strong>. If every attempt fails, then Release Tool sends a failure notification and doesn't promote the build.</li>
-                      <li>If the build succeeds, sends a success notification and promotes the build to every selected environment at the same time.</li>
+                      <li>If the build succeeds, sends a success notification and runs every selected promotion of the build at the same time.</li>
                       <li>Checks and retries each promotion the same way as the build, and sends a notification when the promotion succeeds or fails after all retries.</li>
                   </ol>
-                  <p>Every notification appears as a Windows notification and, if you set a Teams webhook, as a Teams message. If you select no environments for a job, then Release Tool builds the job but doesn't promote it. If a build is already promoted to an environment, then Release Tool promotes it again and adds a warning to the log.</p>
+                  <p>Every notification appears as a Windows notification and, if you set a Teams webhook, as a Teams message. If you select no promotions for a job, then Release Tool builds the job but doesn't promote it. If a promotion has already run for a build, then Release Tool runs it again and adds a warning to the log.</p>
 
                   <h4 id="help-log">Follow the log</h4>
-                  <p>To watch a run, in the title bar, click <strong>Log</strong>. Each line shows the time, ticket ID, job name, build number, and stage, which is <code>Build</code> or <code>Promote</code>. For example:</p>
+                  <p>For the details of a run, in the title bar, click <strong>Log</strong>. Each line shows the time, ticket ID, job name, build number, and stage, which is <code>Build</code> or <code>Promote</code>. For example:</p>
                   <pre class="help-example">[11-10-2026 14:05:12.345] [ID-001][UI - #103][Build] SUCCESS</pre>
                   <p>Success lines are green, failure lines are red, and warning lines are yellow. To empty the log, click <strong>Clear</strong>.</p>
 
