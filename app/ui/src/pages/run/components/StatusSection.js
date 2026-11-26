@@ -2,6 +2,7 @@ import { html } from 'htm/preact';
 import { Grid } from '@/commonComponents/Grid.js';
 import { Spinner } from '@/commonComponents/Spinner.js';
 import { runStore } from '@/stores/run.js';
+import { settingsStore } from '@/stores/settings.js';
 import { TicketSection } from './TicketSection.js';
 
 function StatusCell({ styleType, sign = null, children }) {
@@ -16,22 +17,25 @@ function Attempt({ attempt, maxAttempts }) {
   return html`<span class="attempt">attempt ${attempt} of ${maxAttempts}</span>`;
 }
 
-function BuildCell({ jobStatus, maxAttempts }) {
+function BuildCell({ jobStatus, jobUrl, maxAttempts }) {
   const { status, buildNumber, attempt } = jobStatus;
-  const formattedBuildNumber = buildNumber === null ? null : `#${buildNumber}`;
-  const buildNumberPrefix = formattedBuildNumber === null ? '' : `${formattedBuildNumber} · `;
+  // target="_blank": pywebview opens it in the default browser, a plain link would replace the app's page.
+  const buildLink = buildNumber === null
+    ? null
+    : html`<a href=${`${jobUrl}/${buildNumber}/`} target="_blank">#${buildNumber}</a>`;
+  const buildLinkPrefix = buildLink === null ? null : html`${buildLink} · `;
 
   const cellByStatus = {
     sent: { styleType: 'dim', text: 'sent' },
     pending: { styleType: 'dim', text: 'waiting' },
-    building: { styleType: 'active', sign: html`<${Spinner} />`, text: `${buildNumberPrefix}building` },
+    building: { styleType: 'active', sign: html`<${Spinner} />`, text: html`${buildLinkPrefix}building` },
     retrying: {
       styleType: 'retry',
       sign: html`<${Spinner} />`,
-      text: html`${buildNumberPrefix}<${Attempt} attempt=${attempt} maxAttempts=${maxAttempts} />`,
+      text: html`${buildLinkPrefix}<${Attempt} attempt=${attempt} maxAttempts=${maxAttempts} />`,
     },
-    success: { styleType: 'ok', sign: '✓', text: formattedBuildNumber },
-    failed: { styleType: 'fail', sign: '✗', text: formattedBuildNumber ?? 'failed' },
+    success: { styleType: 'ok', sign: '✓', text: buildLink },
+    failed: { styleType: 'fail', sign: '✗', text: buildLink ?? 'failed' },
   };
   const { styleType, sign = null, text = null } = cellByStatus[status];
 
@@ -59,11 +63,11 @@ function PromotionCell({ isSelected, buildStatus, promotionStatus, maxAttempts }
   return html`<${StatusCell} styleType=${styleType} sign=${sign}>${text}<//>`;
 }
 
-function JobStatusRow({ jobName, jobStatus, selectedPromotions, columnPromotions, maxAttempts }) {
+function JobStatusRow({ jobName, jobUrl, jobStatus, selectedPromotions, columnPromotions, maxAttempts }) {
   return html`
     <tr>
       <th scope="row">${jobName}</th>
-      <${BuildCell} jobStatus=${jobStatus} maxAttempts=${maxAttempts} />
+      <${BuildCell} jobStatus=${jobStatus} jobUrl=${jobUrl} maxAttempts=${maxAttempts} />
       ${columnPromotions.map((promotion) => html`
         <${PromotionCell} key=${promotion} isSelected=${selectedPromotions.includes(promotion)} buildStatus=${jobStatus.status}
                           promotionStatus=${jobStatus.promotions[promotion]} maxAttempts=${maxAttempts} />
@@ -85,6 +89,8 @@ export function StatusSection({ ticket, jobsConfig }) {
   const { maxAttempts, tickets } = runStore.runStatus.value;
   // Every job and selected promotion has a status: 'sent' from the run store until Python reports it.
   const ticketStatus = tickets[ticket.runUid.value];
+  // The saved URL, the one the run uses; without a trailing slash, as JenkinsClient has it.
+  const jenkinsBaseUrl = settingsStore.savedSettings.value.jenkins.base_url.replace(/\/+$/, '');
 
   const header = html`
     <tr>
@@ -99,7 +105,8 @@ export function StatusSection({ ticket, jobsConfig }) {
                       onSwitchExpansion=${ticket.switchStatusSectionExpansion}>
       <${Grid} header=${header}>
         ${selectedJobNames.map((jobName) => html`
-          <${JobStatusRow} key=${jobName} jobName=${jobName} jobStatus=${ticketStatus.jobs[jobName]}
+          <${JobStatusRow} key=${jobName} jobName=${jobName} jobUrl=${`${jenkinsBaseUrl}/job/${encodeURIComponent(jobName)}`}
+                           jobStatus=${ticketStatus.jobs[jobName]}
                            selectedPromotions=${selectedJobs[jobName].selectedPromotions}
                            columnPromotions=${columnPromotions} maxAttempts=${maxAttempts} />
         `)}

@@ -12,3 +12,5 @@
 .status-cell.retry .sign,
 .status-cell.retry .attempt { color: var(--warn); }
 .status-cell.dim { color: var(--text-dim); }
+.status-cell a { color: inherit; text-underline-offset: 2px; }
+.status-cell a:hover { color: var(--accent); }
