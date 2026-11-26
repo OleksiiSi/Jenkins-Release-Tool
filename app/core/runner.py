@@ -27,7 +27,7 @@ class Runner:
     def __init__(self, context: RunContext):
         self.context = context
         self._executor = ThreadPoolExecutor(max_workers=MAX_WORKERS)
-        self._ticket_results: dict[str, TicketRunResult] = {}  # by run key; ticket IDs can repeat
+        self._ticket_results: dict[str, TicketRunResult] = {}  # by run UID; ticket IDs can repeat
         # Guards the dict above and every result in it: workers write while the UI's threads read.
         self._lock = threading.Lock()
 
@@ -61,11 +61,11 @@ class Runner:
     def run_status(self) -> RunStatus:
         with self._lock:
             tickets = {
-                run_key: TicketRunStatus(
+                run_uid: TicketRunStatus(
                     is_finished=ticket_result.is_finished,
                     jobs={job.job_name: self._job_status(job) for job in ticket_result.jobs},
                 )
-                for run_key, ticket_result in self._ticket_results.items()
+                for run_uid, ticket_result in self._ticket_results.items()
             }
 
         return RunStatus(max_attempts=self.context.max_retries + 1, tickets=tickets)

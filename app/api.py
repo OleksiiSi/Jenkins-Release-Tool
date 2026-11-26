@@ -57,9 +57,9 @@ class Api:
         )
 
         if not user_input_check.passed:
-            return {"errors": user_input_check.errors, "token_missing": user_input_check.token_missing, "run_keys": []}
+            return {"errors": user_input_check.errors, "token_missing": user_input_check.token_missing, "run_uids": []}
 
-        return {"errors": [], "token_missing": False, "run_keys": self._runner.start(ticket_requests)}
+        return {"errors": [], "token_missing": False, "run_uids": self._runner.start(ticket_requests)}
 
     def get_new_logs(self) -> list[dict]:
         return [

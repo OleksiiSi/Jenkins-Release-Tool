@@ -24,7 +24,7 @@ interface TicketRequest {
 interface RunAllResult {
     errors: string[];
     token_missing: boolean;
-    run_keys: string[]; // one per ticket sent, in order; empty when validation failed
+    run_uids: string[]; // one per ticket sent, in order; empty when validation failed
 }
 
 // These mirror the core.models types of the same names.

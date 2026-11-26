@@ -2,6 +2,8 @@ import { computed, createModel, signal } from '@preact/signals-core';
 
 const TicketModel = createModel((cardUid) => {
   const ticketId = signal('');
+  const runUid = signal(null);
+  const isSending = signal(false);
   const isCardExpanded = signal(true);
   const isJobSectionExpanded = signal(true);
   const isPromotionSectionExpanded = signal(true);
@@ -65,6 +67,21 @@ const TicketModel = createModel((cardUid) => {
 
   function setTicketId(value) {
     ticketId.value = value;
+  }
+
+  // A ticket goes draft → sending → submitted, or back to draft when the run is refused.
+  function markSending() {
+    isSending.value = true;
+  }
+
+  function markDraft() {
+    isSending.value = false;
+  }
+
+  function markSubmitted(submittedRunUid, submittedTicketId) {
+    isSending.value = false;
+    runUid.value = submittedRunUid;
+    ticketId.value = submittedTicketId;
   }
 
   function switchCardExpansion() {
@@ -149,12 +166,18 @@ const TicketModel = createModel((cardUid) => {
     // Internal only, unlike ticketId: never shown or sent to Python. It is the Preact key of this ticket's card in the UI.
     get cardUid() { return cardUid; },
     ticketId: computed(() => ticketId.value),
+    runUid: computed(() => runUid.value),
+    isSubmitted: computed(() => runUid.value !== null),
+    isLocked: computed(() => isSending.value || runUid.value !== null),
     isCardExpanded: computed(() => isCardExpanded.value),
     isJobSectionExpanded: computed(() => isJobSectionExpanded.value),
     isPromotionSectionExpanded: computed(() => isPromotionSectionExpanded.value),
     selectedJobsWithSharedValues,
     sharedParameters,
     setTicketId,
+    markSending,
+    markDraft,
+    markSubmitted,
     switchCardExpansion,
     switchJobSectionExpansion,
     switchPromotionSectionExpansion,
@@ -171,6 +194,8 @@ const TicketListModel = createModel(() => {
   // Never reused (not even after remove or clear), so a card keeps its identity when a neighbour is removed.
   let nextCardUid = 1;
 
+  const draftList = computed(() => ticketList.value.filter((ticket) => !ticket.isLocked.value));
+
   function addTicket() {
     ticketList.value = [...ticketList.value, new TicketModel(nextCardUid++)];
   }
@@ -183,9 +208,10 @@ const TicketListModel = createModel(() => {
     ticketList.value = [];
   }
 
+  // A blank ID is sent as the placeholder its card shows, so the card, the Log and Teams name it the same.
   function buildTicketRequests() {
-    return ticketList.value.map((ticket) => ({
-      ticket_id: ticket.ticketId.value,
+    return draftList.value.map((ticket) => ({
+      ticket_id: ticket.ticketId.value.trim() || `Ticket ${ticketList.value.indexOf(ticket) + 1}`,
       jobs: Object.entries(ticket.selectedJobsWithSharedValues.value).map(([jobName, job]) => ({
         job_name: jobName,
         parameters: Object.fromEntries(Object.entries(job.parameters).map(([name, parameter]) => [name, parameter.value])),
@@ -198,6 +224,8 @@ const TicketListModel = createModel(() => {
   return {
     ticketList: computed(() => ticketList.value),
     ticketCount: computed(() => ticketList.value.length),
+    draftList,
+    draftCount: computed(() => draftList.value.length),
     addTicket,
     removeTicket,
     removeAllTickets,

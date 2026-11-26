@@ -13,6 +13,7 @@ export function RunPage() {
   const errors = useSignal([]);
   const tickets = ticketsStore.ticketList.value;
   const count = ticketsStore.ticketCount.value;
+  const draftCount = ticketsStore.draftCount.value;
   const jobsConfig = settingsStore.savedSettings.value.jobs_config;
 
   async function onRunAllClicked() {
@@ -39,7 +40,7 @@ export function RunPage() {
   `;
 
   const footer = html`
-    <button class="run-btn" onClick=${onRunAllClicked}>▶ Run all (${count} tickets)</button>
+    <button class="run-btn" onClick=${onRunAllClicked}>▶ Run all (${draftCount} tickets)</button>
     <span class="run-status">${runStore.isRunInProgress.value ? 'Running…' : 'Ready to run'}</span>
   `;
 

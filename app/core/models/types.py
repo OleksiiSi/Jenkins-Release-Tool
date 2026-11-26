@@ -211,7 +211,7 @@ class RunStatus(TypedDict):
     """Every submitted ticket's current state, as sent to the UI."""
 
     max_attempts: int
-    tickets: dict[str, TicketRunStatus]  # by run key
+    tickets: dict[str, TicketRunStatus]  # by run UID
 
 
 # --- Validation ---
