@@ -111,7 +111,20 @@ class Runner:
             for promotion_name in job.promotions
         ]
 
-        job_result.promotions = [future.result() for future in promotion_futures]
+        wait(promotion_futures)
+
+        for promotion_name, future in zip(job.promotions, promotion_futures):
+            future_exception = future.exception()
+
+            if future_exception is None:
+                job_result.promotions.append(future.result())
+                continue
+
+            self.context.log_buffer.append(
+                f"[{ticket.ticket_id}][{job_result.tag}][Promote] Promotion to {promotion_name} - unexpected error: {future_exception}",
+                LogLevel.FAILURE,
+            )
+            job_result.promotions.append(PromotionResult(promotion_name, status=PromotionStatus.FAILED))
 
         return job_result
 
