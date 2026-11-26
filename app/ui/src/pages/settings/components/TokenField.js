@@ -1,8 +1,11 @@
 import { html } from 'htm/preact';
 import { useSignal } from '@preact/signals';
 import { useLayoutEffect, useRef } from 'preact/hooks';
+import { confirmStore } from '../../../stores/confirm.js';
 import { screenStore } from '../../../stores/screen.js';
 import { settingsStore } from '../../../stores/settings.js';
+import { ticketsStore } from '../../../stores/tickets.js';
+import { pluralize } from '../../../utils.js';
 import { SETTINGS_LOCKED_MESSAGE, TOKEN_REQUIRED_MESSAGE } from '../errorMessages.js';
 
 const SAVED_TOKEN_MASK = '••••••••••••••••';
@@ -49,6 +52,17 @@ export function TokenField({ resultBanner }) {
     if (!settingsStore.tokenDraft.value?.trim()) {
       resultBanner.value = TOKEN_BANNER_MAP.empty;
       return;
+    }
+
+    const ticketCount = ticketsStore.ticketCount.value;
+    if (ticketCount > 0) {
+      const confirmed = await confirmStore.ask({
+        title: 'Save token?',
+        message: `Saving the token will clear ${pluralize(ticketCount, 'ticket')} on screen. Save anyway?`,
+        confirmLabel: 'Save',
+        isDestructive: false,
+      });
+      if (!confirmed) return;
     }
 
     isSaving.value = true;

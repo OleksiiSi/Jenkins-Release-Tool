@@ -135,6 +135,8 @@ const SettingsModel = createModel(() => {
     const result = await api().save_token(tokenDraft.value.trim());
     if (result.status === 'locked') return 'locked';
 
+    // Python built a new Runner for the new token, which knows nothing of the tickets on screen.
+    ticketsStore.removeAllTickets();
     isTokenSaved.value = result.saved;
     tokenDraft.value = null;
     connectionStore.refresh().catch(console.error);
