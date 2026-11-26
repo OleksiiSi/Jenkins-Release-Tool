@@ -4,9 +4,30 @@ import { ticketsStore } from './tickets.js';
 
 const RunModel = createModel(() => {
   const isRunInProgress = signal(false);
+  const runStatus = signal({ max_attempts: 1, tickets: {} });
+
+  // { [runUid]: 'running' | 'done' | 'failed' }; a ticket missing from it is still waiting for its first status.
+  const ticketStates = computed(() => Object.fromEntries(
+      Object.entries(runStatus.value.tickets).map(([runUid, ticketStatus]) => [runUid, ticketStateOf(ticketStatus)])
+  ));
+
+  function ticketStateOf({ is_finished, jobs }) {
+    if (!is_finished) return 'running';
+
+    const hasFailure = Object.values(jobs).some((job) => job.status === 'failed'
+        || Object.values(job.promotions).some((promotion) => promotion.status === 'failed'));
+    return hasFailure ? 'failed' : 'done';
+  }
+
+  function isAnySubmittedTicketRunning() {
+    return ticketsStore.ticketList.value.some(
+        (ticket) => ticket.isSubmitted.value && (ticketStates.value[ticket.runUid.value] ?? 'running') === 'running'
+    );
+  }
 
   async function syncWithRunner() {
     isRunInProgress.value = !(await api().is_runner_finished());
+    if (isAnySubmittedTicketRunning()) runStatus.value = await api().get_run_status();
   }
 
   async function runAll() {
@@ -31,6 +52,8 @@ const RunModel = createModel(() => {
 
   return {
     isRunInProgress: computed(() => isRunInProgress.value),
+    runStatus: computed(() => runStatus.value),
+    ticketStates,
     syncWithRunner,
     runAll,
   };
