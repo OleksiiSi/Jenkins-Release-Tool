@@ -10,11 +10,15 @@ from core.models import (
     BuildStatus,
     JobRequest,
     JobRunResult,
+    JobRunStatus,
     LogLevel,
     PromotionResult,
+    PromotionRunStatus,
     PromotionStatus,
+    RunStatus,
     TicketEnvRequest,
     TicketRunResult,
+    TicketRunStatus,
 )
 from core.models.run_context import RunContext
 
@@ -54,29 +58,29 @@ class Runner:
         return list(new_ticket_results)
 
     @property
-    def run_status(self) -> dict:
+    def run_status(self) -> RunStatus:
         with self._lock:
             tickets = {
-                run_key: {
-                    "is_finished": ticket_result.is_finished,
-                    "jobs": {job.job_name: self._job_status(job) for job in ticket_result.jobs},
-                }
+                run_key: TicketRunStatus(
+                    is_finished=ticket_result.is_finished,
+                    jobs={job.job_name: self._job_status(job) for job in ticket_result.jobs},
+                )
                 for run_key, ticket_result in self._ticket_results.items()
             }
 
-        return {"max_attempts": self.context.max_retries + 1, "tickets": tickets}
+        return RunStatus(max_attempts=self.context.max_retries + 1, tickets=tickets)
 
     @staticmethod
-    def _job_status(job_result: JobRunResult) -> dict:
-        return {
-            "status": job_result.status.value,
-            "build_number": job_result.build_number,
-            "attempt": job_result.retry_count + 1,
-            "promotions": {
-                promo.promotion_name: {"status": promo.status.value, "attempt": promo.retry_count + 1}
+    def _job_status(job_result: JobRunResult) -> JobRunStatus:
+        return JobRunStatus(
+            status=job_result.status,
+            build_number=job_result.build_number,
+            attempt=job_result.retry_count + 1,
+            promotions={
+                promo.promotion_name: PromotionRunStatus(status=promo.status, attempt=promo.retry_count + 1)
                 for promo in job_result.promotions
             },
-        }
+        )
 
     @staticmethod
     def _create_ticket_result(ticket: TicketEnvRequest) -> TicketRunResult:

@@ -7,7 +7,7 @@ from core.validation import validate
 from core.clients.jenkins import JenkinsClient
 from core.clients.ms_teams import MSTeamsClient
 from core.log_buffer import LogBuffer
-from core.models import JobRequest, LogLevel, SettingsStatus, TicketEnvRequest
+from core.models import JobRequest, LogLevel, RunStatus, SettingsStatus, TicketEnvRequest
 from core.models.run_context import RunContext
 from core.runner import Runner
 
@@ -57,11 +57,9 @@ class Api:
         )
 
         if not user_input_check.passed:
-            return {"errors": user_input_check.errors, "token_missing": user_input_check.token_missing}
+            return {"errors": user_input_check.errors, "token_missing": user_input_check.token_missing, "run_keys": []}
 
-        self._runner.start(ticket_requests)
-
-        return {"errors": [], "token_missing": False}
+        return {"errors": [], "token_missing": False, "run_keys": self._runner.start(ticket_requests)}
 
     def get_new_logs(self) -> list[dict]:
         return [
@@ -71,6 +69,9 @@ class Api:
 
     def is_runner_finished(self) -> bool:
         return not self._runner.is_in_progress
+
+    def get_run_status(self) -> RunStatus:
+        return self._runner.run_status
 
     def list_jenkins_job_definitions(self) -> dict:
         try:

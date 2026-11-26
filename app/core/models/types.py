@@ -181,6 +181,39 @@ class TicketRunResult:
     is_finished: bool = False
 
 
+# --- Run Status ---
+
+# TypedDicts, not dataclasses: they go to the UI as plain JSON-ready dicts.
+class PromotionRunStatus(TypedDict):
+    """One promotion's current state in a run, as sent to the UI."""
+
+    status: PromotionStatus
+    attempt: int
+
+
+class JobRunStatus(TypedDict):
+    """One job's current state in a run, as sent to the UI."""
+
+    status: BuildStatus
+    build_number: int | None
+    attempt: int
+    promotions: dict[str, PromotionRunStatus]  # by promotion name
+
+
+class TicketRunStatus(TypedDict):
+    """One submitted ticket's current state, as sent to the UI."""
+
+    is_finished: bool
+    jobs: dict[str, JobRunStatus]  # by job name
+
+
+class RunStatus(TypedDict):
+    """Every submitted ticket's current state, as sent to the UI."""
+
+    max_attempts: int
+    tickets: dict[str, TicketRunStatus]  # by run key
+
+
 # --- Validation ---
 
 @dataclass

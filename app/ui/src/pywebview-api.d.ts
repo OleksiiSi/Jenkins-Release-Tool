@@ -24,6 +24,30 @@ interface TicketRequest {
 interface RunAllResult {
     errors: string[];
     token_missing: boolean;
+    run_keys: string[]; // one per ticket sent, in order; empty when validation failed
+}
+
+// These mirror the core.models types of the same names.
+interface RunStatus {
+    max_attempts: number;
+    tickets: Record<string, TicketRunStatus>;
+}
+
+interface TicketRunStatus {
+    is_finished: boolean;
+    jobs: Record<string, JobRunStatus>;
+}
+
+interface JobRunStatus {
+    status: "pending" | "building" | "success" | "failed";
+    build_number: number | null;
+    attempt: number;
+    promotions: Record<string, PromotionRunStatus>;
+}
+
+interface PromotionRunStatus {
+    status: "pending" | "promoting" | "success" | "failed";
+    attempt: number;
 }
 
 interface LogEntryJson {
@@ -65,6 +89,7 @@ interface PywebviewApi {
     run_all(ticketRequests: TicketRequest[]): Promise<RunAllResult>;
     get_new_logs(): Promise<LogEntryJson[]>;
     is_runner_finished(): Promise<boolean>;
+    get_run_status(): Promise<RunStatus>;
     // null: it failed, and the reason is in the log
     list_jenkins_job_definitions(): Promise<{ jobs: Record<string, JenkinsJobDefinition> | null }>;
     get_settings(): Promise<Settings>;
