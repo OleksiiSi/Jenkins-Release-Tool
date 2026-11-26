@@ -23,7 +23,7 @@ export function TicketCard({ ticket, index, jobsConfig }) {
         <div class="ticket-card-head-left">
           <span class="chevron">▶</span>
           <input class="ticket-id-input" aria-label="Ticket ID" placeholder=${`Ticket ${index + 1}`}
-                 value=${ticket.ticketId.value}
+                 value=${ticket.ticketId.value} disabled=${ticket.isLocked.value}
                  onClick=${(event) => event.stopPropagation()}
                  onInput=${(event) => ticket.setTicketId(event.target.value)} />
         </div>

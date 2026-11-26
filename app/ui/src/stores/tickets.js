@@ -82,6 +82,8 @@ const TicketModel = createModel((cardUid) => {
     isSending.value = false;
     runUid.value = submittedRunUid;
     ticketId.value = submittedTicketId;
+    isJobSectionExpanded.value = false;
+    isPromotionSectionExpanded.value = false;
   }
 
   function switchCardExpansion() {

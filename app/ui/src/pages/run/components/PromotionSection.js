@@ -12,7 +12,7 @@ function PromotionRow({ ticket, jobName, availablePromotions, columnPromotions }
         ? html`
           <td>
             <input type="checkbox" class="promotion-checkbox" aria-label=${`${jobName}: ${promotion}`}
-                   checked=${selectedPromotions.includes(promotion)}
+                   checked=${selectedPromotions.includes(promotion)} disabled=${ticket.isLocked.value}
                    onChange=${() => ticket.togglePromotionSelection(jobName, promotion)} />
           </td>
         `
@@ -57,8 +57,10 @@ function PromotionGrid({ ticket, selectedJobNames, columnPromotions, jobsConfig 
       <th scope="col">Job</th>
       ${columnPromotions.map((promotion) => html`<th key=${promotion} scope="col">${promotion}</th>`)}
     </tr>
-    <${AllJobsSelectionRow} ticket=${ticket} selectedJobNames=${selectedJobNames}
-                            columnPromotions=${columnPromotions} jobsConfig=${jobsConfig} />
+    ${ticket.isLocked.value ? null : html`
+      <${AllJobsSelectionRow} ticket=${ticket} selectedJobNames=${selectedJobNames}
+                              columnPromotions=${columnPromotions} jobsConfig=${jobsConfig} />
+    `}
   `;
 
   return html`

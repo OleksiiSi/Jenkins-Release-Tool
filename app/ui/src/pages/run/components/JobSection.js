@@ -11,6 +11,7 @@ function ParameterCell({ ticket, jobName, paramDefinition }) {
   const sourceJobName = sharedParameter?.sourceJobName ?? null;
   const isSource = sourceJobName === jobName;
   const isFollowing = sourceJobName !== null && !isSource;
+  const isLocked = ticket.isLocked.value;
 
   return html`
     <td class=${isSource ? 'parameter-cell source' : 'parameter-cell'}>
@@ -19,9 +20,9 @@ function ParameterCell({ ticket, jobName, paramDefinition }) {
           paramDefinition=${paramDefinition}
           paramValue=${ticket.selectedJobsWithSharedValues.value[jobName].parameters[parameterName].value}
           label=${`${jobName}: ${parameterName}`}
-          disabled=${isFollowing}
+          disabled=${isFollowing || isLocked}
           onChange=${(paramValue) => ticket.setJobParameter(jobName, parameterName, paramValue)} />
-        ${sharedParameter === undefined || isFollowing 
+        ${sharedParameter === undefined || isFollowing || isLocked
             ? null 
             : html`<button class="same-for-all-btn" type="button" aria-pressed=${isSource}
               onClick=${() => ticket.setSharedSource(parameterName, isSource ? null : jobName)}>⇊ same for all</button>
@@ -43,8 +44,10 @@ function JobRow({ ticket, jobName, jobDef, columnParameters }) {
       <th scope="row">
         <div class="job-name-cell">
           <span>${jobName}</span>
-          <button class="icon-btn" type="button" aria-label=${`Remove ${jobName}`}
-                  onClick=${() => ticket.toggleJobSelection(jobName, jobDef)}>✕</button>
+          ${ticket.isLocked.value ? null : html`
+            <button class="icon-btn" type="button" aria-label=${`Remove ${jobName}`}
+                    onClick=${() => ticket.toggleJobSelection(jobName, jobDef)}>✕</button>
+          `}
         </div>
       </th>
       ${columnParameters.map((parameterName) => {
@@ -98,7 +101,7 @@ export function JobSection({ ticket, jobsConfig }) {
       ${Object.keys(jobsConfig).length === 0
         ? html`<${NoJobsMessage} />`
         : html`
-          <${JobSearch} ticket=${ticket} jobsConfig=${jobsConfig} />
+          ${ticket.isLocked.value ? null : html`<${JobSearch} ticket=${ticket} jobsConfig=${jobsConfig} />`}
           <${JobGrid} ticket=${ticket} jobsConfig=${jobsConfig} />
         `}
     <//>

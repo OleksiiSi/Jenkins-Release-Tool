@@ -24,6 +24,7 @@
     width: 130px;
 }
 .ticket-id-input:focus { outline: none; border-color: var(--accent); }
+.ticket-id-input:disabled { background: none; border-color: transparent; color: var(--text); padding-left: 0; }
 .ticket-head-right { display: flex; align-items: center; gap: 10px; }
 .ticket-summary { font-size: 12px; color: var(--text-dim); }
 .ticket-card.expanded > .ticket-card-head .chevron { transform: rotate(90deg); }
