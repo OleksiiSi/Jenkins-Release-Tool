@@ -1,15 +1,42 @@
-.param-text-input {
-    width: 100%;
-    background: var(--panel-alt);
-    border: 1px solid var(--border);
+.param-input {
+    flex: 1;
+    min-width: 190px;
+    height: 100%;
+    background: none;
+    border: none;
     color: var(--text);
-    border-radius: 6px;
-    padding: 7px 9px;
+    padding: 0 10px;
     font-size: 13px;
 }
-.param-text-input:focus { outline: none; border-color: var(--accent); }
+select.param-input { min-width: 118px; }
+.param-input option { background: var(--panel-alt); }
+.param-input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
 
-.param-input-row { margin-bottom: 12px; }
-.param-input-row > label { text-transform: none; letter-spacing: 0; }
-.param-text-input:disabled,
-.param-input-line .settings-input:disabled { opacity: .6; cursor: not-allowed; }
+.param-switch {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 30px;
+    height: 17px;
+    margin: 0 8px;
+    border-radius: 9px;
+    background: var(--border);
+    cursor: pointer;
+}
+.param-switch::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: white;
+    transition: left .12s;
+}
+.param-switch:checked { background: var(--accent); }
+.param-switch:checked::after { left: 15px; }
+.param-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.param-input:disabled,
+.param-switch:disabled { opacity: .6; cursor: not-allowed; }

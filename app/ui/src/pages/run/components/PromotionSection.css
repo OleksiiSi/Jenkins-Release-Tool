@@ -1,5 +1,7 @@
 /* The row stays in place with the grid's header, so its background must not be transparent. */
 .grid .promotion-all-jobs > * { background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+/* The (all) row is a second header row, so the smallest frame is one row taller than in Grid.css. */
+.grid-frame:has(.promotion-all-jobs) { min-height: 100px; }
 
 .promotion-checkbox {
     width: 15px;

@@ -6,6 +6,7 @@
 @import "./pages/run/RunPage.css";
 @import "./pages/run/components/TicketCard.css";
 @import "./pages/run/components/TicketSection.css";
+@import "./pages/run/components/JobSearch.css";
 @import "./pages/run/components/JobSection.css";
 @import "./pages/run/components/ParamInput.css";
 @import "./pages/run/components/PromotionSection.css";

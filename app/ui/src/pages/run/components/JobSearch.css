@@ -1,0 +1,62 @@
+.job-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.job-search-box { position: relative; flex: 1; max-width: 340px; }
+.job-search-box::before {
+    content: '⌕';
+    position: absolute;
+    left: 10px;
+    top: 4px;
+    font-size: 17px;
+    color: var(--text-dim);
+    pointer-events: none;
+}
+.job-search-input {
+    width: 100%;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 10px 7px 30px;
+    font-size: 13px;
+}
+.job-search-input:focus { outline: none; border-color: var(--accent); }
+.job-search-count { font-size: 12px; color: var(--text-dim); }
+
+.job-search-list {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    /* Above the header of the grid, which is sticky. */
+    z-index: 5;
+    max-height: 218px;
+    overflow-y: auto;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    outline: none;
+}
+.job-search-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 11px;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+}
+.job-search-option:hover { background: rgba(91,140,255,.12); }
+.job-search-option input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.job-search-empty { padding: 8px 11px; font-size: 12px; color: var(--text-dim); }

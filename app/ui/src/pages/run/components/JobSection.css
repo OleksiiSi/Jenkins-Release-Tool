@@ -1,52 +1,31 @@
-.field-row { margin-bottom: 12px; }
-.field-row label {
-    display: block;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    color: var(--text-dim);
-    margin-bottom: 5px;
-}
+.job-name-cell { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.job-name-cell .icon-btn { padding: 0 5px; font-size: 13px; }
 
-.jobs-checkbox-list { display: flex; flex-direction: column; gap: 4px; }
-.job-checkbox-row label {
+/* The input fills the cell. */
+.grid .parameter-cell { padding: 0; }
+.grid .parameter-cell.source { background: rgba(91,140,255,.10); }
+.parameter-cell-content {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    cursor: pointer;
-    user-select: none;
-}
-.job-checkbox-row input[type="checkbox"] {
-    width: 15px;
-    height: 15px;
-    accent-color: var(--accent);
-    cursor: pointer;
-    flex-shrink: 0;
-}
-.job-params-block {
-    margin: 6px 0 10px 23px;
-    padding: 10px 12px;
-    background: var(--panel-alt);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-}
-.job-params-block .field-row { margin-bottom: 0; }
-
-.param-input-line { display: flex; align-items: center; gap: 12px; }
-.param-input-line > .param-text-input,
-.param-input-line > .settings-input { flex: 1; min-width: 0; width: auto; }
-.param-input-row .shared-toggle {
-    display: flex;
-    align-items: center;
+    justify-content: center;
     gap: 6px;
+    height: 33px;
+}
+.same-for-all-btn {
     flex-shrink: 0;
-    margin: 0;
-    font-size: 12px;
-    letter-spacing: 0;
-    text-transform: none;
-    white-space: nowrap;
+    margin-right: 8px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 12px;
+    padding: 2px 9px;
+    font-size: 11px;
     cursor: pointer;
 }
-.shared-toggle input { accent-color: var(--accent); cursor: pointer; }
-.shared-lock { flex-shrink: 0; font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+.same-for-all-btn:hover { color: var(--text); border-color: var(--accent); }
+.same-for-all-btn[aria-pressed="true"] {
+    background: rgba(91,140,255,.16);
+    border-color: var(--accent);
+    color: #b9ceff;
+}
+.following-note { flex-shrink: 0; margin-right: 8px; font-size: 11px; color: var(--text-dim); }

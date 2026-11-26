@@ -1,9 +1,10 @@
 .grid-frame {
     width: fit-content;
     max-width: 100%;
-    /* Starts with about 5 rows; the user can drag it from 1 row up to all of them. */
+    /* Starts with about 5 rows; the user can drag it from the header and 1 row up to all of them.
+       min-height beats max-height, so it must never be more than the header and 1 row, or a short table gets an empty band. */
     height: 240px;
-    min-height: 102px;
+    min-height: 67px;
     max-height: max-content;
     resize: vertical;
     overflow: auto;
