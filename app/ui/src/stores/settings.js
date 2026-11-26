@@ -1,5 +1,5 @@
 import { computed, createModel, signal } from '@preact/signals-core';
-import { api } from '../api.js';
+import { api } from '@/api.js';
 import { connectionStore } from './connection.js';
 import { ticketsStore } from './tickets.js';
 

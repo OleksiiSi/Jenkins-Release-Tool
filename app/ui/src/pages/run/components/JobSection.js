@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
-import { Grid } from '../../../commonComponents/Grid.js';
-import { screenStore } from '../../../stores/screen.js';
+import { Grid } from '@/commonComponents/Grid.js';
+import { screenStore } from '@/stores/screen.js';
 import { JobSearch } from './JobSearch.js';
 import { ParamInput } from './ParamInput.js';
 import { TicketSection } from './TicketSection.js';

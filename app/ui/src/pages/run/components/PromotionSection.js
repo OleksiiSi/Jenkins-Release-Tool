@@ -1,5 +1,5 @@
 import { html } from 'htm/preact';
-import { Grid } from '../../../commonComponents/Grid.js';
+import { Grid } from '@/commonComponents/Grid.js';
 import { TicketSection } from './TicketSection.js';
 
 function PromotionRow({ ticket, jobName, availablePromotions, columnPromotions }) {

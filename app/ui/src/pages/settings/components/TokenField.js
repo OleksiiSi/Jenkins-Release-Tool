@@ -1,12 +1,12 @@
 import { html } from 'htm/preact';
 import { useSignal } from '@preact/signals';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { confirmStore } from '../../../stores/confirm.js';
-import { screenStore } from '../../../stores/screen.js';
-import { settingsStore } from '../../../stores/settings.js';
-import { ticketsStore } from '../../../stores/tickets.js';
-import { pluralize } from '../../../utils.js';
-import { SETTINGS_LOCKED_MESSAGE, TOKEN_REQUIRED_MESSAGE } from '../errorMessages.js';
+import { confirmStore } from '@/stores/confirm.js';
+import { screenStore } from '@/stores/screen.js';
+import { settingsStore } from '@/stores/settings.js';
+import { ticketsStore } from '@/stores/tickets.js';
+import { pluralize } from '@/utils.js';
+import { SETTINGS_LOCKED_MESSAGE, TOKEN_REQUIRED_MESSAGE } from '@/pages/settings/errorMessages.js';
 
 const SAVED_TOKEN_MASK = '••••••••••••••••';
 

@@ -1,11 +1,11 @@
 import { html } from 'htm/preact';
 import { useSignal } from '@preact/signals';
-import { MessageBanner } from '../../commonComponents/MessageBanner.js';
-import { Page } from '../../commonComponents/Page.js';
-import { runStore } from '../../stores/run.js';
-import { screenStore } from '../../stores/screen.js';
-import { settingsStore } from '../../stores/settings.js';
-import { ticketsStore } from '../../stores/tickets.js';
+import { MessageBanner } from '@/commonComponents/MessageBanner.js';
+import { Page } from '@/commonComponents/Page.js';
+import { runStore } from '@/stores/run.js';
+import { screenStore } from '@/stores/screen.js';
+import { settingsStore } from '@/stores/settings.js';
+import { ticketsStore } from '@/stores/tickets.js';
 import { TicketCard } from './components/TicketCard.js';
 
 export function RunPage() {

@@ -1,9 +1,9 @@
 import { html } from 'htm/preact';
-import { api } from '../api.js'; // the one component allowed to call Python: exit is a stateless one-shot
-import { screenStore } from '../stores/screen.js';
-import { confirmStore } from '../stores/confirm.js';
-import { connectionStore } from '../stores/connection.js';
-import { settingsStore } from '../stores/settings.js';
+import { api } from '@/api.js'; // the one component allowed to call Python: exit is a stateless one-shot
+import { screenStore } from '@/stores/screen.js';
+import { confirmStore } from '@/stores/confirm.js';
+import { connectionStore } from '@/stores/connection.js';
+import { settingsStore } from '@/stores/settings.js';
 
 function statusDotClasses(isConnected) {
   if (isConnected === null) return 'status-dot';

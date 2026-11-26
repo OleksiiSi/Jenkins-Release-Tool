@@ -1,7 +1,7 @@
 import { html } from 'htm/preact';
-import { confirmStore } from '../../../stores/confirm.js';
-import { ticketsStore } from '../../../stores/tickets.js';
-import { pluralize } from '../../../utils.js';
+import { confirmStore } from '@/stores/confirm.js';
+import { ticketsStore } from '@/stores/tickets.js';
+import { pluralize } from '@/utils.js';
 import { JobSection } from './JobSection.js';
 import { PromotionSection } from './PromotionSection.js';
 

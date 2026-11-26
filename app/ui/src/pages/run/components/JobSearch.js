@@ -1,8 +1,8 @@
 import { html } from 'htm/preact';
 import { useModel } from '@preact/signals';
 import { useRef } from 'preact/hooks';
-import { JobSearchModel } from '../../../stores/job-search.js';
-import { pluralize } from '../../../utils.js';
+import { JobSearchModel } from '@/stores/job-search.js';
+import { pluralize } from '@/utils.js';
 
 function JobList({ model, ticket, jobsConfig }) {
   const matchingJobNames = model.matchingJobNames.value;

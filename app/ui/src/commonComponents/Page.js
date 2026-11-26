@@ -1,5 +1,5 @@
 import { html } from 'htm/preact';
-import { screenStore } from '../stores/screen.js';
+import { screenStore } from '@/stores/screen.js';
 
 function BackButton() {
   return html`<button class="back-btn" onClick=${() => screenStore.switchToPage('run')}>← Back</button>`;

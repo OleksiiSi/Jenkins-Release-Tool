@@ -1,5 +1,5 @@
 import { computed, createModel, signal } from '@preact/signals-core';
-import { api } from '../api.js';
+import { api } from '@/api.js';
 import { settingsStore } from './settings.js';
 
 // Exported as the class, not an instance: AddJobsWindow creates one per open, so closing the window drops its state.

@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { useEffect } from 'preact/hooks';
-import { confirmStore } from '../stores/confirm.js';
+import { confirmStore } from '@/stores/confirm.js';
 import { Modal } from './Modal.js';
 
 export function ConfirmDialog() {

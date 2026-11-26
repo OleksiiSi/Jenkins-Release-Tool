@@ -6,7 +6,8 @@
       "htm": ["./app/ui/libs/htm/htm.module.js"],
       "htm/preact": ["./app/ui/libs/htm/preact.module.js"],
       "@preact/signals": ["./app/ui/libs/signals/signals.module.js"],
-      "@preact/signals-core": ["./app/ui/libs/signals-core/signals-core.module.js"]
+      "@preact/signals-core": ["./app/ui/libs/signals-core/signals-core.module.js"],
+      "@/*": ["./app/ui/src/*"]
     }
   },
   "include": ["app/ui/src", "app/ui/libs"]
