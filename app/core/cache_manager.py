@@ -23,6 +23,7 @@ def _save_cache(cache_key: str, cache_value: dict) -> None:
     cache = _load_cache()
     cache[cache_key] = cache_value
 
+    CONNECTION_CHECKS_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
     CONNECTION_CHECKS_CACHE_PATH.write_text(json.dumps(cache, indent=2), encoding="utf-8")
 
 

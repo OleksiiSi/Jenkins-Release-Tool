@@ -4,7 +4,9 @@ __pycache__/
 .venv/
 venv/
 
-# Runtime/user-specific app state (keep settings.default.json tracked)
+# Runtime/user-specific app state (keep settings.default.json tracked). settings.json lives in %APPDATA%\Release Tool
+# now; the old app/ files stay ignored, as a dev copy may still have them.
+app/cache/
 app/settings.json
 app/connection_checks_cache.json
 
