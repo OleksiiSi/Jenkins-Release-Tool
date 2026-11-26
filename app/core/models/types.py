@@ -11,6 +11,7 @@ class BuildStatus(StrEnum):
 
     PENDING = "pending"
     BUILDING = "building"
+    RETRYING = "retrying"
     SUCCESS = "success"
     FAILED = "failed"
 
@@ -20,6 +21,7 @@ class PromotionStatus(StrEnum):
 
     PENDING = "pending"
     PROMOTING = "promoting"
+    RETRYING = "retrying"
     SUCCESS = "success"
     FAILED = "failed"
 

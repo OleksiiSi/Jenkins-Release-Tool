@@ -7,6 +7,7 @@ const TicketModel = createModel((cardUid) => {
   const isCardExpanded = signal(true);
   const isJobSectionExpanded = signal(true);
   const isPromotionSectionExpanded = signal(true);
+  const isStatusSectionExpanded = signal(true);
   // { [jobName]: { parameters: { [name]: { value, isSharingSource, definition } },
   // unsupportedParameterNames: string[], selectedPromotions: string[] } }
   const selectedJobsBaseline = signal({});
@@ -98,6 +99,10 @@ const TicketModel = createModel((cardUid) => {
     isPromotionSectionExpanded.value = !isPromotionSectionExpanded.value;
   }
 
+  function switchStatusSectionExpansion() {
+    isStatusSectionExpanded.value = !isStatusSectionExpanded.value;
+  }
+
   function toggleJobSelection(jobName, jobDef) {
     if (jobName in selectedJobsBaseline.value) {
       selectedJobsBaseline.value = Object.fromEntries(
@@ -174,6 +179,7 @@ const TicketModel = createModel((cardUid) => {
     isCardExpanded: computed(() => isCardExpanded.value),
     isJobSectionExpanded: computed(() => isJobSectionExpanded.value),
     isPromotionSectionExpanded: computed(() => isPromotionSectionExpanded.value),
+    isStatusSectionExpanded: computed(() => isStatusSectionExpanded.value),
     selectedJobsWithSharedValues,
     sharedParameters,
     setTicketId,
@@ -183,6 +189,7 @@ const TicketModel = createModel((cardUid) => {
     switchCardExpansion,
     switchJobSectionExpansion,
     switchPromotionSectionExpansion,
+    switchStatusSectionExpansion,
     toggleJobSelection,
     setJobParameter,
     setSharedSource,

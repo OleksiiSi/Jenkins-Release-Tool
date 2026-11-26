@@ -39,14 +39,14 @@ interface TicketRunStatus {
 }
 
 interface JobRunStatus {
-    status: "pending" | "building" | "success" | "failed";
+    status: "pending" | "building" | "retrying" | "success" | "failed";
     build_number: number | null;
     attempt: number;
     promotions: Record<string, PromotionRunStatus>;
 }
 
 interface PromotionRunStatus {
-    status: "pending" | "promoting" | "success" | "failed";
+    status: "pending" | "promoting" | "retrying" | "success" | "failed";
     attempt: number;
 }
 

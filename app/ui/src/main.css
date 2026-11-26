@@ -10,6 +10,7 @@
 @import "./pages/run/components/JobSection.css";
 @import "./pages/run/components/ParamInput.css";
 @import "./pages/run/components/PromotionSection.css";
+@import "./pages/run/components/StatusSection.css";
 @import "./pages/log/LogPage.css";
 @import "./commonComponents/MessageBanner.css";
 @import "./pages/settings/SettingsPage.css";

@@ -1,0 +1,14 @@
+.grid td.status-cell { text-align: left; }
+.status-cell .sign {
+    display: inline-block;
+    width: 14px;
+    margin-right: 4px;
+    text-align: center;
+    font-weight: 700;
+}
+.status-cell.ok .sign { color: var(--ok); }
+.status-cell.fail .sign { color: var(--fail); }
+.status-cell.active .sign { color: var(--accent); }
+.status-cell.retry .sign,
+.status-cell.retry .attempt { color: var(--warn); }
+.status-cell.dim { color: var(--text-dim); }

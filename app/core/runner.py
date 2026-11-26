@@ -191,7 +191,7 @@ class Runner:
 
         for attempt_num in range(self.context.max_retries + 1):
             with self._lock:
-                job_result.status = BuildStatus.BUILDING
+                job_result.status = BuildStatus.RETRYING if attempt_num > 0 else BuildStatus.BUILDING
                 job_result.retry_count = attempt_num
                 job_result.build_number = None  # the failed attempt's number isn't this attempt's
 
@@ -287,7 +287,7 @@ class Runner:
 
         for attempt in range(self.context.max_retries + 1):
             with self._lock:
-                promo.status = PromotionStatus.PROMOTING
+                promo.status = PromotionStatus.RETRYING if attempt > 0 else PromotionStatus.PROMOTING
                 promo.retry_count = attempt
 
             self.context.log_buffer.append(

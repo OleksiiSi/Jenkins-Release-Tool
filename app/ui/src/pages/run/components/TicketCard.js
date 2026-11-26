@@ -4,6 +4,7 @@ import { ticketsStore } from '@/stores/tickets.js';
 import { pluralize } from '@/utils.js';
 import { JobSection } from './JobSection.js';
 import { PromotionSection } from './PromotionSection.js';
+import { StatusSection } from './StatusSection.js';
 
 export function TicketCard({ ticket, index, jobsConfig }) {
   const selectedJobs = ticket.selectedJobsWithSharedValues.value;
@@ -36,6 +37,7 @@ export function TicketCard({ ticket, index, jobsConfig }) {
         <div class="ticket-body">
           <${JobSection} ticket=${ticket} jobsConfig=${jobsConfig} />
           <${PromotionSection} ticket=${ticket} jobsConfig=${jobsConfig} />
+          ${ticket.isSubmitted.value ? html`<${StatusSection} ticket=${ticket} jobsConfig=${jobsConfig} />` : null}
         </div>
       ` : null}
     </div>
