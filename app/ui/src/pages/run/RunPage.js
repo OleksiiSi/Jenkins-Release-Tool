@@ -6,6 +6,7 @@ import { runStore } from '@/stores/run.js';
 import { screenStore } from '@/stores/screen.js';
 import { settingsStore } from '@/stores/settings.js';
 import { ticketsStore } from '@/stores/tickets.js';
+import { pluralize } from '@/utils.js';
 import { TicketCard } from './components/TicketCard.js';
 
 export function RunPage() {
@@ -40,7 +41,9 @@ export function RunPage() {
   `;
 
   const footer = html`
-    <button class="run-btn" onClick=${onRunAllClicked}>▶ Run all (${draftCount} tickets)</button>
+    <button class="run-btn" disabled=${draftCount === 0} onClick=${onRunAllClicked}>
+      ▶ Run all (${pluralize(draftCount, 'new ticket')})
+    </button>
     <span class="run-status">${runStore.isRunInProgress.value ? 'Running…' : 'Ready to run'}</span>
   `;
 
