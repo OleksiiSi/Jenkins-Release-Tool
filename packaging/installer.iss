@@ -32,15 +32,15 @@ ArchitecturesInstallIn64BitMode=x64compatible
 Name: "desktopicon"; Description: "Create a &desktop icon"; GroupDescription: "Additional icons:"; Flags: unchecked
 
 [Files]
-; settings.json is handled separately below (onlyifdoesntexist) so an
-; upgrade install never overwrites a returning user's live settings.
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "settings.json"; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#SourceDir}\settings.json"; DestDir: "{app}"; Flags: onlyifdoesntexist
+; No settings.json here: the app creates it in %APPDATA%\Release Tool on first
+; start (core/config.py), so neither an upgrade nor an uninstall touches it.
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [UninstallDelete]
 ; Written by the app at runtime (core/cache_manager.py), not by [Files] above,
 ; so the uninstaller has no record of it and won't remove it on its own.
-Type: files; Name: "{app}\connection_checks_cache.json"
+; %APPDATA%\Release Tool (the user's settings) is kept on purpose.
+Type: filesandordirs; Name: "{app}\cache"
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

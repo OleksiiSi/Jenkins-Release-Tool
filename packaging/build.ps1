@@ -2,7 +2,8 @@
 Builds a distributable installer for Release Tool. Lives in packaging/
 alongside everything else exe-packaging-related (installer.iss,
 installer_output/, dist/, .build/); the actual app source (main.py, core/,
-ui/, settings*.json) lives one level up in app/.
+ui/, settings.default.json) lives one level up in app/. The user's own
+settings.json is never packaged: it lives in %APPDATA%\Release Tool.
   1. Reads the version from pyproject.toml (single source of truth).
   2. Runs PyInstaller (--onedir) to produce packaging/dist/ReleaseTool/.
   3. Runs Inno Setup's ISCC.exe to wrap that folder into a versioned
@@ -67,7 +68,6 @@ if ($LASTEXITCODE -ne 0) {
 # core/config.py's APP_DIR expects them)
 $AppDist = Join-Path $BuildDir "dist\ReleaseTool"
 Copy-Item (Join-Path $AppDir "ui") (Join-Path $AppDist "ui") -Recurse
-Copy-Item (Join-Path $AppDir "settings.json") (Join-Path $AppDist "settings.json")
 Copy-Item (Join-Path $AppDir "settings.default.json") (Join-Path $AppDist "settings.default.json")
 Copy-Item (Join-Path $AppDir "tray_icon.ico") (Join-Path $AppDist "tray_icon.ico")
 

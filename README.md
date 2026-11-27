@@ -34,11 +34,15 @@ On first run, open the **Settings** tab and fill in:
 - Jenkins base URL, username, and API token (token is saved to Windows
   Credential Manager via `keyring`, never written to disk)
 - MS Teams webhook URL
-- Jobs and environments matching your Jenkins setup
+- Jobs and promotions, added from Jenkins with **+ Add job or promotion**
 
-`app/settings.json` ships with placeholder values (`jenkins.example.com`,
-etc.) so the app starts without crashing before you configure it — replace
-them with real values via the Settings tab, not by hand-editing the file.
+The settings live in `%APPDATA%\Release Tool\settings.json`, in dev mode as
+well as for the installed app. On first start the app creates the file from
+`app/settings.default.json`, whose placeholder values (`jenkins.example.com`,
+etc.) let it start before you configure it — change them on the Settings
+tab, not by hand-editing the file. Uninstalling the app keeps the file. The
+connection-check cache is `app/cache/` in dev mode and `cache\` next to the
+exe when installed.
 
 ## Build the installer
 
